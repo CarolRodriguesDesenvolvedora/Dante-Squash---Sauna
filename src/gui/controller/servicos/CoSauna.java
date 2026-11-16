@@ -102,14 +102,8 @@ public class CoSauna {
         // pega a data selecionada
         String data = ValidarStrings.calendarToData((Calendar) this.getGui().getjComboBoxData().getSelectedItem());
 
-        // testar a data selecionada
-        if (!this.getDataDeHoje().equals(data)) {
-            // data de hoje é diferente da data selecionada
-            // não pode inserir cliente em uma data diferente da de hoje
-            JOptionPane.showMessageDialog(this.getGui(), "Não é possível cadastrar "
-                    + "um cliente para a data selecionada!\nSomente é possível "
-                    + "cadastrar clientes para o dia de hoje!\n"
-                    + "Selecione a data corrente!",
+        if (!this.getBo().validarDataSauna(data)) {
+            JOptionPane.showMessageDialog(this.getGui(), this.getBo().getErro(),
                     "Cadastrar Cliente Sauna", JOptionPane.ERROR_MESSAGE);
             return;
         }

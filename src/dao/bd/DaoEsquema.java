@@ -5,6 +5,8 @@
 package dao.bd;
 
 import java.sql.SQLException;
+import model.vo.cadastros.VoCliente;
+import model.vo.cadastros.VoProduto;
 
 /**
  *
@@ -135,93 +137,49 @@ public class DaoEsquema {
     }     
     
     public void criarTabelas() throws SQLException, E_BD, ClassNotFoundException {
-        // criar tabelas básicas
-        this.criarTabelaProduto();
-        System.out.println("Tabela produtos criada!");
-        this.criarTabelaCliente();
-        System.out.println("Tabela clientes criada!");
-        this.criarTabelaValores();
-        System.out.println("Tabela valores criada!");
-        this.criarTabelaConsumo();
-        System.out.println("Tabela consumos criada!");
-        this.criarTabelaPagamento();
-        System.out.println("Tabela pagamentos criada!");        
-        this.criarTabelaConsumoSauna();
-        System.out.println("Tabela pagamentos criada!");  
-        this.criarTabelaHorariosSquash();
-        System.out.println("Tabela horários squash criada!"); 
-        this.criarTabelaMensalidades();
-        System.out.println("Tabela Mensalidades criada!"); 
-
-        // commit
-        this.getBd().executaSQL("commit");
+        this.getBd().inTransaction(() -> {
+            this.criarTabelaProduto();
+            this.criarTabelaCliente();
+            this.criarTabelaValores();
+            this.criarTabelaConsumo();
+            this.criarTabelaPagamento();
+            this.criarTabelaConsumoSauna();
+            this.criarTabelaHorariosSquash();
+            this.criarTabelaMensalidades();
+            return null;
+        });
     }
     
     public void excluirTabelas() throws SQLException, E_BD, ClassNotFoundException {
-        String sql;
-        // excluir tabelas relacionadas
-        sql = "drop table mensalidades";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela mensalidades excluida!");  
-        
-        sql = "drop table horariosSquash";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela horariosSquash excluida!");   
-        
-        // excluir tabelas relacionadas
-        sql = "drop table consumosSauna";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela consumosSauna excluida!");        
-        
-        sql = "drop table pagamentos";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela pagamentos excluida!");
-        
-        sql = "drop table consumos";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela consumos excluida!");
-                
-        // excluir tabelas básicas
-        sql = "drop table valores";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela valores excluida!");
-
-        sql = "drop table clientes";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela clientes excluida!");
-        
-        sql = "drop table produtos";
-        this.getBd().executaSQL(sql);
-        System.out.println("Tabela produtos excluida!");
-        
-        // commit
-        this.getBd().executaSQL("commit");
+        this.getBd().inTransaction(() -> {
+            this.getBd().executaSQL("drop table if exists mensalidades");
+            this.getBd().executaSQL("drop table if exists horariosSquash");
+            this.getBd().executaSQL("drop table if exists consumosSauna");
+            this.getBd().executaSQL("drop table if exists pagamentos");
+            this.getBd().executaSQL("drop table if exists consumos");
+            this.getBd().executaSQL("drop table if exists valores");
+            this.getBd().executaSQL("drop table if exists clientes");
+            this.getBd().executaSQL("drop table if exists produtos");
+            return null;
+        });
     }
 
     public void inserirValoresDefault() throws SQLException, E_BD, ClassNotFoundException{
-        // inserir um produto para saldo de pagamento
-        String sql = "insert into produtos values (0, 'Saldo de pagamento', 0, 'un')";
-        this.getBd().executaSQL(sql);        
-        
-        // inserir um produto para sauna
-        sql = "insert into produtos values (1, 'Sauna', 0, 'un')";        
-        this.getBd().executaSQL(sql);          
-        
-        // inserir um produto para mensalidade do squash
-        sql = "insert into produtos values (-1, 'Mensalidade do Squash', 0, 'un')";        
-        this.getBd().executaSQL(sql);  
-        
-        // inserir um produto para sauna
-        sql = "insert into produtos values (-2, 'Primeira Multa por atraso do Squash', 0, 'un')";        
-        this.getBd().executaSQL(sql);  
-        
-        // inserir um produto para sauna
-        sql = "insert into produtos values (-3, 'Segunda Multa por atraso do Squash', 0, 'un')";        
-        this.getBd().executaSQL(sql);
-        
-        // inserir um cliente para a sauna
-        sql = "insert into clientes values (0, '0000', 'Cliente Sauna', '0', '0')";
-        this.getBd().executaSQL(sql);           
+        this.getBd().inTransaction(() -> {
+            this.getBd().executaSQL("insert into produtos values ("
+                    + VoProduto.SaldoPagamento + ", 'Saldo de pagamento', 0, 'un')");
+            this.getBd().executaSQL("insert into produtos values ("
+                    + VoProduto.CodigoSauna + ", 'Sauna', 0, 'un')");
+            this.getBd().executaSQL("insert into produtos values ("
+                    + VoProduto.CodigoMensalidade + ", 'Mensalidade do Squash', 0, 'un')");
+            this.getBd().executaSQL("insert into produtos values ("
+                    + VoProduto.MultaMensalidade1 + ", 'Primeira Multa por atraso do Squash', 0, 'un')");
+            this.getBd().executaSQL("insert into produtos values ("
+                    + VoProduto.MultaMensalidade2 + ", 'Segunda Multa por atraso do Squash', 0, 'un')");
+            this.getBd().executaSQL("insert into clientes values ("
+                    + VoCliente.CODIGO_CLIENTE_SAUNA + ", '0000', 'Cliente Sauna', '0', '0')");
+            return null;
+        });
     }
     
     public DaoConsultarBD getBd() {

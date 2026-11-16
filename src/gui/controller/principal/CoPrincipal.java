@@ -269,16 +269,8 @@ public class CoPrincipal {
      */
     public void criarBancoDados() {
         BoEsquemaBD esquema = new BoEsquemaBD(this.getConexao());
-        
-        // cria tabela
-        if (esquema.criarTabelas()) {
-            JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "Banco de dados criado com sucesso",
-                    "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);
-        }
-        
-        // insere valores default
-        if (esquema.criarValoresDefault()) {
+
+        if (esquema.criarEsquemaCompleto()) {
             JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
                     "Banco de dados criado com sucesso",
                     "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);

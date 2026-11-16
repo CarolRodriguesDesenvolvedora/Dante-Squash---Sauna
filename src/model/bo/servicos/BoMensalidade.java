@@ -152,7 +152,7 @@ public class BoMensalidade implements I_BO{
                 String horario = rs.getString("horario");
                 int dia = rs.getInt("dia");
                 int quadra = rs.getInt("quadra");
-                double cont = rs.getDouble(4);
+                int numeroClientes = rs.getInt(4);
                 boolean jogo = rs.getBoolean("jogo");
 
                 // buscar informações dos clientes da reserva
@@ -165,12 +165,9 @@ public class BoMensalidade implements I_BO{
                 ResultSet rs1 = this.getDao().obterClientesReserva();
 
                 // calcula o total a ser pago por cada cliente
-                double mensalidade;
-                if (jogo) {
-                    mensalidade = valorMensalidade / cont;
-                } else {
-                    mensalidade = valorAula * Data.numeroDiasMes(dataHoje, dia);
-                }
+                double mensalidade = CalculoMensalidade.calcular(
+                        jogo, valorMensalidade, valorAula, numeroClientes,
+                        jogo ? 0 : Data.numeroDiasMes(dataHoje, dia));
 
                 // percorre a lista de clientes
                 while (rs1.next()) {

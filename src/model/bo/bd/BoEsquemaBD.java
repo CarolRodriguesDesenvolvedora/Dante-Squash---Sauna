@@ -121,6 +121,24 @@ public class BoEsquemaBD {
         return false;
     }
 
+    public boolean criarEsquemaCompleto() {
+        try {
+            DaoEsquema esquema = new DaoEsquema(this.getConexao().getConexao());
+            this.getConexao().getBd().inTransaction(() -> {
+                esquema.criarTabelas();
+                esquema.inserirValoresDefault();
+                return null;
+            });
+            return true;
+        } catch (E_BD | ClassNotFoundException | SQLException ex) {
+            JOptionPane.showMessageDialog(new javax.swing.JFrame(),
+                    "Erro ao criar o esquema e os dados padrão do banco de dados!"
+                    + ex.toString(),
+                    "Criação do banco de dados!", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
     /**
      * excluir tabelas banco de dados
      *

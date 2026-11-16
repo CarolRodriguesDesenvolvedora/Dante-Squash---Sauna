@@ -5,6 +5,7 @@
 package model.bo.cadastros;
 
 import dao.cadastros.DaoPagamento;
+import dao.cadastros.IPagamentoDAO;
 import dao.bd.E_BD;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -22,7 +23,7 @@ import model.vo.cadastros.VoPagamento;
 public class BoPagamento implements I_BO {
     // atributos
     private VoPagamento vo;
-    private DaoPagamento dao;
+    private IPagamentoDAO dao;
     private String erro;
     private BoConexao conexao;
     
@@ -32,10 +33,14 @@ public class BoPagamento implements I_BO {
 
     // construtor
     public BoPagamento(VoPagamento vo, BoConexao conexao) {
+        this(vo, conexao, new DaoPagamento(conexao, vo));
+    }
+
+    public BoPagamento(VoPagamento vo, BoConexao conexao, IPagamentoDAO dao) {
         this.vo = vo;
         this.conexao = conexao;
         this.erro = "";
-        this.dao = new DaoPagamento(conexao, vo);
+        this.dao = dao;
     }
 
     /**
@@ -44,42 +49,11 @@ public class BoPagamento implements I_BO {
      */
     @Override
     public boolean salvar() {
-        // validar os campos
         if (!this.validar()) {
             return false;
         }
         try {
-            // testa se houve diferença entre o valor pago e o total, 
-            double diferenca = this.totalPagar() - this.getValorPago() - this.getDesconto();
-            
-            // se houve diferença, muda o total pago para parcial
-            if (diferenca == 0)
-                this.getVo().setPagarTudo(true);
-            else
-                this.getVo().setPagarTudo(false);            
-           
-            // salvar
-            this.getDao().setVo(this.getVo());
-            if (!this.getDao().salvar(true)) {
-                this.setErro("Houve um erro ao salvar as informações de pagamento no banco de dados");
-                return false;
-            }
-
-            // após o pagamento feito, altera o status de pago de consumo para true e,
-            // testa se houve desconto, se sim, aplica o desconto no primeiro consumo
-            this.getDao().alterarPagoConsumosCliente(desconto);
-
-            // testa se houve diferença entre o valor pago e o total, e gera
-            // um novo lançamento na tabela de consumo
-            if (diferenca != 0){
-                // gera um novo registro de consumo
-                VoConsumo aux = new VoConsumo(vo.getCodigoCliente(), String.valueOf(vo.getData()), 0,
-                        1, false, 0, diferenca);
-                BoConsumo boConsumo = new BoConsumo(aux, conexao);
-                int sequencia = boConsumo.proximoCodigoLivre();
-                aux.setSequencia(sequencia);
-                this.getDao().criarConsumoCliente(aux);
-            }
+            return this.conexao.getBd().inTransaction(() -> this.salvarPagamento());
         } catch (SQLException | E_BD | ClassNotFoundException ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao salvar as informações de pagamento "
@@ -87,7 +61,34 @@ public class BoPagamento implements I_BO {
             return false;
         }
 
-        // return, tudo ocorreu normal
+    }
+
+    private boolean salvarPagamento() throws SQLException, E_BD, ClassNotFoundException {
+        this.getDao().setVo(this.getVo());
+        double diferenca = RegraPagamento.calcularDiferenca(
+                this.getDao().totalPagar(), this.getValorPago(), this.getDesconto());
+        this.getVo().setPagarTudo(RegraPagamento.pagamentoTotal(diferenca));
+
+        if (!this.getDao().salvar(true)) {
+            throw new SQLException("Não foi possível registrar o pagamento.");
+        }
+        if (!this.getDao().alterarPagoConsumosCliente(desconto)) {
+            throw new SQLException("Não foi possível atualizar os consumos pagos.");
+        }
+
+        if (!RegraPagamento.pagamentoTotal(diferenca)) {
+            VoConsumo consumoSaldo = new VoConsumo(
+                    vo.getCodigoCliente(), String.valueOf(vo.getData()), 0,
+                    1, false, 0, diferenca);
+            BoConsumo boConsumo = new BoConsumo(consumoSaldo, conexao);
+            consumoSaldo.setSequencia(boConsumo.proximoCodigoLivre());
+            if (!boConsumo.getErro().isEmpty()) {
+                throw new SQLException(boConsumo.getErro());
+            }
+            if (!this.getDao().criarConsumoCliente(consumoSaldo)) {
+                throw new SQLException("Não foi possível registrar o saldo restante.");
+            }
+        }
         return true;
     }
 
@@ -265,7 +266,7 @@ public class BoPagamento implements I_BO {
         this.vo = vo;
     }
 
-    public DaoPagamento getDao() {
+    public IPagamentoDAO getDao() {
         return dao;
     }
 

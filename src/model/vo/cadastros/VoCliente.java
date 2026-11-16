@@ -7,6 +7,8 @@ package model.vo.cadastros;
 import model.vo.I_VO;
 
 public class VoCliente implements I_VO {
+    public static final int CODIGO_CLIENTE_SAUNA = 0;
+
     // atributos
     private int codigo;
     private String cpf;

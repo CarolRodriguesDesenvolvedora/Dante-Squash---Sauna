@@ -13,7 +13,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.bo.bd.BoConexao;
 import model.bo.I_BO;
+import model.vo.cadastros.VoCliente;
 import model.vo.cadastros.VoConsumo;
+import model.vo.cadastros.VoProduto;
 import model.vo.servicos.VoConsumoSauna;
 
 /**
@@ -354,31 +356,27 @@ public class BoConsumo implements I_BO {
      * insere o consumo da sauna
      */
     public boolean insereConsumoSauna(String nome, double valorSauna, String data) throws SQLException, E_BD, ClassNotFoundException {
-        // converte valores
-        int codigoCliente = 0;
-        int codigoProduto = 1;
-        int quantidade = 1;
+        this.setErro("");
+        return this.conexao.getBd().inTransaction(() -> {
+            this.setVo(new VoConsumo(VoCliente.CODIGO_CLIENTE_SAUNA, data,
+                    1, 1, false, VoProduto.CodigoSauna, valorSauna));
+            this.getVo().setSequencia(this.proximoCodigoLivre());
+            if (!this.getErro().isEmpty()) {
+                throw new SQLException(this.getErro());
+            }
 
-        // create vo
-        this.setVo(new VoConsumo(codigoCliente, data, quantidade, quantidade, false, codigoProduto, valorSauna));
+            this.getDao().setVo(this.getVo());
+            if (!this.getDao().salvar(true)) {
+                throw new SQLException("Não foi possível registrar o consumo da sauna.");
+            }
 
-        // gerar sequencia
-        this.getVo().setSequencia(this.proximoCodigoLivre());
-
-        // inserir novo cliente na sauna como consumo
-        this.getDao().setVo(this.getVo());
-        if (!this.getDao().salvar(true)) {
-            return false;
-        }
-
-        // salvar sauna em consumo da sauna
-        VoConsumoSauna temp = new VoConsumoSauna(this.getVo(), nome);
-        if (!this.salvarConsumoSauna(temp)) {
-            return false;
-        }
-
-        // return
-        return true;
+            VoConsumoSauna consumoSauna = new VoConsumoSauna(this.getVo(), nome);
+            this.getDaoSauna().setVo(consumoSauna);
+            if (!this.getDaoSauna().salvar(true)) {
+                throw new SQLException("Não foi possível registrar o cliente da sauna.");
+            }
+            return true;
+        });
     }
 
     /**
