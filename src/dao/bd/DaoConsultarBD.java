@@ -35,51 +35,13 @@ public class DaoConsultarBD {
     
 
     public void executaSQL(PreparedStatement ps) throws SQLException, E_BD, ClassNotFoundException {
+        // executa consulta
         ps.executeUpdate();
-    }
-
-    @FunctionalInterface
-    public interface TransactionOperation<T> {
-        T execute() throws SQLException, E_BD, ClassNotFoundException;
-    }
-
-    public <T> T inTransaction(TransactionOperation<T> operation)
-            throws SQLException, E_BD, ClassNotFoundException {
-        Connection connection = bd.getConexao();
-        boolean ownsTransaction = connection.getAutoCommit();
-        if (ownsTransaction) {
-            connection.setAutoCommit(false);
-        }
-
-        Throwable failure = null;
-        try {
-            T result = operation.execute();
-            if (ownsTransaction) {
-                connection.commit();
-            }
-            return result;
-        } catch (SQLException | E_BD | ClassNotFoundException | RuntimeException ex) {
-            failure = ex;
-            if (ownsTransaction) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackError) {
-                    ex.addSuppressed(rollbackError);
-                }
-            }
-            throw ex;
-        } finally {
-            if (ownsTransaction) {
-                try {
-                    connection.setAutoCommit(true);
-                } catch (SQLException restoreError) {
-                    if (failure != null) {
-                        failure.addSuppressed(restoreError);
-                    } else {
-                        throw restoreError;
-                    }
-                }
-            }
+        
+        // commit
+        // (P-01) dentro de uma unidade de trabalho quem faz o commit é a unidade
+        if (!bd.isTransacaoAberta()) {
+            this.executaSQL("commit");
         }
     }
     

@@ -12,14 +12,14 @@ import gui.view.GuiPrincipal;
 import gui.view.cadastros.GuiPagamento;
 import gui.view.cadastros.GuiProduto;
 import gui.view.cadastros.GuiValores;
-import gui.view.serviços.GuiSauna;
-import gui.view.serviços.GuiHorariosSquash;
-import gui.view.serviços.GuiAbertura;
-import gui.view.serviços.GuiFichaCliente;
-import gui.view.serviços.GuiFluxoCaixa;
-import gui.view.serviços.GuiGerarMensalidades;
-import gui.view.serviços.GuiResumoMensal;
-import gui.view.serviços.GuiSquash;
+import gui.view.servicos.GuiSauna;
+import gui.view.servicos.GuiHorariosSquash;
+import gui.view.servicos.GuiAbertura;
+import gui.view.servicos.GuiFichaCliente;
+import gui.view.servicos.GuiFluxoCaixa;
+import gui.view.servicos.GuiGerarMensalidades;
+import gui.view.servicos.GuiResumoMensal;
+import gui.view.servicos.GuiSquash;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
 import java.util.logging.Level;
@@ -269,8 +269,16 @@ public class CoPrincipal {
      */
     public void criarBancoDados() {
         BoEsquemaBD esquema = new BoEsquemaBD(this.getConexao());
-
-        if (esquema.criarEsquemaCompleto()) {
+        
+        // cria tabela
+        if (esquema.criarTabelas()) {
+            JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
+                    "Banco de dados criado com sucesso",
+                    "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);
+        }
+        
+        // insere valores default
+        if (esquema.criarValoresDefault()) {
             JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
                     "Banco de dados criado com sucesso",
                     "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);

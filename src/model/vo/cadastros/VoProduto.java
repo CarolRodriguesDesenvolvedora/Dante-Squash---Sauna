@@ -17,6 +17,11 @@ public class VoProduto implements I_VO{
     public static final int CodigoMensalidade = -1;
     public static final int MultaMensalidade1 = -2;
     public static final int MultaMensalidade2 = -3;
+
+    /** códigos 0 e 1 são de uso interno e não podem ser alterados (RN-04) */
+    public static boolean isReservado(int codigo) {
+        return codigo == SaldoPagamento || codigo == CodigoSauna;
+    }
     
     // atributos
     private int codigo;

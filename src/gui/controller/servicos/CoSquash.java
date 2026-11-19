@@ -5,7 +5,7 @@
 package gui.controller.servicos;
 
 import dao.bd.E_BD;
-import gui.view.serviços.GuiSquash;
+import gui.view.servicos.GuiSquash;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Rectangle;

@@ -13,6 +13,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.bo.I_BO;
 import model.bo.bd.BoConexao;
+import model.bo.bd.UnidadeDeTrabalho;
 import model.bo.cadastros.BoCliente;
 import model.vo.cadastros.VoCliente;
 import model.vo.cadastros.VoConsumo;
@@ -36,6 +37,7 @@ public class BoMensalidade implements I_BO{
     private BoCliente boCliente;
     private String erro;
     private DaoMensalidade dao;
+    private UnidadeDeTrabalho unidade;
 
     // construtor
     public BoMensalidade(VoHorarioSquash vo, BoConexao conexao) {
@@ -44,6 +46,7 @@ public class BoMensalidade implements I_BO{
         this.dao = new DaoMensalidade(vo, conexao);
         this.daoConsumo = new DaoConsumo(conexao, new VoConsumo());
         this.boCliente = new BoCliente(new VoCliente(), conexao);
+        this.unidade = new UnidadeDeTrabalho(conexao.getTransacao());
     }
     
     // construtor
@@ -53,6 +56,7 @@ public class BoMensalidade implements I_BO{
         this.dao = new DaoMensalidade(vo, conexao);
         this.daoConsumo = new DaoConsumo(conexao, new VoConsumo());
         this.boCliente = new BoCliente(new VoCliente(), conexao);
+        this.unidade = new UnidadeDeTrabalho(conexao.getTransacao());
         this.voMensalidade = voMensalidade;
     }    
 
@@ -63,7 +67,22 @@ public class BoMensalidade implements I_BO{
      * @param voValores
      * @return
      */
-    public boolean gerarMensalidades(int mesHoje, int anoHoje, String dataHoje, VoValores voValores) {
+    public boolean gerarMensalidades(final int mesHoje, final int anoHoje,
+            final String dataHoje, final VoValores voValores) {
+        // (P-01) tudo ou nada: se falhar no meio, nenhuma mensalidade fica gravada
+        boolean ok = this.unidade.executar(new UnidadeDeTrabalho.Operacao() {
+            @Override
+            public boolean executar() {
+                return gerarMensalidadesDoMes(mesHoje, anoHoje, dataHoje, voValores);
+            }
+        });
+        if (!this.unidade.getErro().isEmpty()) {
+            this.setErro(this.getErro() + this.unidade.getErro());
+        }
+        return ok;
+    }
+
+    private boolean gerarMensalidadesDoMes(int mesHoje, int anoHoje, String dataHoje, VoValores voValores) {
         // gerar mensalidades
         if (!this.gerarMensalidades(voValores.getValorSquashMensal1(),
                 voValores.getValorAulaSquash(), dataHoje)) {
@@ -84,7 +103,22 @@ public class BoMensalidade implements I_BO{
      * @param voValores
      * @return
      */
-    public boolean gerarMultas(int diaHoje, int mesHoje, int anoHoje, String dataHoje, VoValores voValores) {
+    public boolean gerarMultas(final int diaHoje, final int mesHoje, final int anoHoje,
+            final String dataHoje, final VoValores voValores) {
+        // (P-01) tudo ou nada: se falhar no meio, nenhuma multa fica gravada
+        boolean ok = this.unidade.executar(new UnidadeDeTrabalho.Operacao() {
+            @Override
+            public boolean executar() {
+                return gerarMultasDoMes(diaHoje, mesHoje, anoHoje, dataHoje, voValores);
+            }
+        });
+        if (!this.unidade.getErro().isEmpty()) {
+            this.setErro(this.getErro() + this.unidade.getErro());
+        }
+        return ok;
+    }
+
+    private boolean gerarMultasDoMes(int diaHoje, int mesHoje, int anoHoje, String dataHoje, VoValores voValores) {
         // pega vencimentos
         int dia1 = voValores.getVencimento1();
         int dia2 = voValores.getVencimento2();
@@ -98,7 +132,7 @@ public class BoMensalidade implements I_BO{
         }
 
         // verificar  se está no período de gerar a multa1
-        if ((diaHoje > dia1) && (diaHoje >= dia2) && (diaHoje < dia3)) {
+        if (estaNoPeriodoMulta1(diaHoje, dia1, dia2, dia3)) {
             double valor = voValores.getValorSquashMensal2() - voValores.getValorSquashMensal1();
             this.gerarMulta(valor, dataHoje, mesHoje, anoHoje, VoProduto.MultaMensalidade1);
             gerou = true;
@@ -108,7 +142,7 @@ public class BoMensalidade implements I_BO{
                 this.setErro(this.getErro() + "As multas deste mês já foram geradas!");
                 return false;
             } else {
-                if (((diaHoje > dia1) && (diaHoje >= dia3)) || (diaHoje < dia1)) {
+                if (estaNoPeriodoMulta2(diaHoje, dia1, dia3)) {
                     double valor = voValores.getValorSquashMensal3() - voValores.getValorSquashMensal2();
                     this.gerarMulta(valor, dataHoje, mesHoje, anoHoje, VoProduto.MultaMensalidade2);
                     gerou = true;
@@ -152,7 +186,7 @@ public class BoMensalidade implements I_BO{
                 String horario = rs.getString("horario");
                 int dia = rs.getInt("dia");
                 int quadra = rs.getInt("quadra");
-                int numeroClientes = rs.getInt(4);
+                double cont = rs.getDouble(4);
                 boolean jogo = rs.getBoolean("jogo");
 
                 // buscar informações dos clientes da reserva
@@ -165,9 +199,12 @@ public class BoMensalidade implements I_BO{
                 ResultSet rs1 = this.getDao().obterClientesReserva();
 
                 // calcula o total a ser pago por cada cliente
-                double mensalidade = CalculoMensalidade.calcular(
-                        jogo, valorMensalidade, valorAula, numeroClientes,
-                        jogo ? 0 : Data.numeroDiasMes(dataHoje, dia));
+                double mensalidade;
+                if (jogo) {
+                    mensalidade = calcularMensalidadeJogo(valorMensalidade, cont);
+                } else {
+                    mensalidade = calcularMensalidadeAula(valorAula, Data.numeroDiasMes(dataHoje, dia));
+                }
 
                 // percorre a lista de clientes
                 while (rs1.next()) {
@@ -254,7 +291,7 @@ public class BoMensalidade implements I_BO{
                 double cont = rs.getDouble(4);
                 
                 // define valor multa
-                double multa = valorMulta / cont;
+                double multa = calcularMulta(valorMulta, cont);
                 
                 // testa se é jogo
                 if (!jogo){
@@ -309,6 +346,33 @@ public class BoMensalidade implements I_BO{
 
         // return
         return true;
+    }
+
+    // ---- cálculos puros (sem banco), extraídos para poderem ser testados ----
+
+    /** multa 1: depois do 1o vencimento, já no 2o e antes do 3o */
+    public static boolean estaNoPeriodoMulta1(int diaHoje, int dia1, int dia2, int dia3) {
+        return (diaHoje > dia1) && (diaHoje >= dia2) && (diaHoje < dia3);
+    }
+
+    /** multa 2: a partir do 3o vencimento ou antes do 1o (virada do mês) */
+    public static boolean estaNoPeriodoMulta2(int diaHoje, int dia1, int dia3) {
+        return ((diaHoje > dia1) && (diaHoje >= dia3)) || (diaHoje < dia1);
+    }
+
+    /** a multa da reserva é dividida entre os clientes da reserva */
+    public static double calcularMulta(double valorMulta, double numeroClientes) {
+        return valorMulta / numeroClientes;
+    }
+
+    /** mensalidade de um jogo é dividida entre os clientes do jogo */
+    public static double calcularMensalidadeJogo(double valorMensalidade, double numeroClientes) {
+        return valorMensalidade / numeroClientes;
+    }
+
+    /** mensalidade de aula é o valor da aula vezes as aulas do mês */
+    public static double calcularMensalidadeAula(double valorAula, int numeroAulasNoMes) {
+        return valorAula * numeroAulasNoMes;
     }
 
     // verificar se há mensalidade de um mês e ano foi paga

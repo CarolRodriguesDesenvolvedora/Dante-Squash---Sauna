@@ -5,6 +5,7 @@
 package model.bo.cadastros;
 
 import dao.cadastros.DaoProduto;
+import dao.cadastros.I_DaoProduto;
 import dao.bd.E_BD;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -23,14 +24,20 @@ public class BoProduto implements I_BO {
 
     private VoProduto vo;
     private String erro;
-    private DaoProduto dao;
+    private I_DaoProduto dao;
     private BoConexao conexao;
 
     // construtor
     public BoProduto(VoProduto vo, BoConexao conexao) {
+        // mantém o construtor antigo para não quebrar as telas
+        this(vo, conexao, new DaoProduto(vo, conexao));
+    }
+
+    // construtor com injeção de dependência
+    public BoProduto(VoProduto vo, BoConexao conexao, I_DaoProduto dao) {
         this.vo = vo;
         this.conexao = conexao;
-        this.dao = new DaoProduto(vo, conexao);
+        this.dao = dao;
         this.erro = "";
     }
 
@@ -203,8 +210,7 @@ public class BoProduto implements I_BO {
         }
 
         // códigos padrão, não podem ser mexidos
-        if ((this.getVo().getCodigo() == 0)
-                || (this.getVo().getCodigo() == 1)) {
+        if (VoProduto.isReservado(this.getVo().getCodigo())) {
             this.setErro("Os código 0 e 1 são de uso interno da aplicação! Estes"
                     + "códigos não podem ser modificados!");
             return false;
@@ -282,7 +288,7 @@ public class BoProduto implements I_BO {
         this.erro = erro;
     }
 
-    public DaoProduto getDao() {
+    public I_DaoProduto getDao() {
         return dao;
     }
 

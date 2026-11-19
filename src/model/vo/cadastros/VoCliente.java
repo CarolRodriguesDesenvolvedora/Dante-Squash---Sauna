@@ -7,7 +7,8 @@ package model.vo.cadastros;
 import model.vo.I_VO;
 
 public class VoCliente implements I_VO {
-    public static final int CODIGO_CLIENTE_SAUNA = 0;
+    /** código do cliente fictício usado nos consumos da sauna (RN-17) */
+    public static final int CodigoClienteSauna = 0;
 
     // atributos
     private int codigo;

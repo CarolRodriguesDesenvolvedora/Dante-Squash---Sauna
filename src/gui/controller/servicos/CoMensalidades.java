@@ -4,7 +4,7 @@
  */
 package gui.controller.servicos;
 
-import gui.view.serviços.GuiGerarMensalidades;
+import gui.view.servicos.GuiGerarMensalidades;
 import java.util.Calendar;
 import javax.swing.JOptionPane;
 import model.bo.bd.BoConexao;

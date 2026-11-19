@@ -7,7 +7,7 @@ package gui.controller.servicos;
 import dao.bd.DaoTabelas;
 import dao.bd.E_BD;
 import gui.controller.principal.CoConsulta;
-import gui.view.serviços.GuiFluxoCaixa;
+import gui.view.servicos.GuiFluxoCaixa;
 import java.awt.Color;
 import java.awt.HeadlessException;
 import java.awt.Rectangle;

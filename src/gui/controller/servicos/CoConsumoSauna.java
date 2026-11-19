@@ -7,7 +7,7 @@ package gui.controller.servicos;
 import dao.bd.DaoTabelas;
 import gui.controller.principal.CoConsulta;
 import gui.controller.I_Controller;
-import gui.view.serviços.GuiConsumoSauna;
+import gui.view.servicos.GuiConsumoSauna;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import javax.swing.JFrame;

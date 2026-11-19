@@ -6,7 +6,7 @@ package gui.controller.servicos;
 
 import dao.bd.DaoTabelas;
 import gui.controller.principal.CoConsulta;
-import gui.view.serviços.GuiFichaCliente;
+import gui.view.servicos.GuiFichaCliente;
 import java.awt.Color;
 import java.awt.Rectangle;
 import java.sql.ResultSet;

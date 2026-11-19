@@ -6,7 +6,7 @@ package gui.controller.servicos;
 
 import dao.bd.E_BD;
 import gui.controller.I_Controller;
-import gui.view.serviços.GuiPagamentoSauna;
+import gui.view.servicos.GuiPagamentoSauna;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import model.bo.bd.BoConexao;

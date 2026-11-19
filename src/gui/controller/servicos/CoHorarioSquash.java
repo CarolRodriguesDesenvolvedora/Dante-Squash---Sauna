@@ -6,7 +6,7 @@ package gui.controller.servicos;
 
 import dao.bd.DaoTabelas;
 import gui.controller.principal.CoConsulta;
-import gui.view.serviços.GuiHorariosSquash;
+import gui.view.servicos.GuiHorariosSquash;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import javax.swing.JFrame;

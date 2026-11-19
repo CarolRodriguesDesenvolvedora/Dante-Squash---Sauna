@@ -5,7 +5,7 @@
 package gui.controller.servicos;
 
 import dao.bd.E_BD;
-import gui.view.serviços.GuiResumoMensal;
+import gui.view.servicos.GuiResumoMensal;
 import java.awt.Color;
 import java.awt.HeadlessException;
 import java.awt.Rectangle;

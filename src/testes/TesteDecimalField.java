@@ -4,7 +4,7 @@
  */
 package testes;
 
-import gui.controller.cadastros.DecimalFormattedField;
+import comp.DecimalFormattedField;
 import java.awt.GridLayout;  
 import java.awt.event.ActionEvent;  
 import java.awt.event.ActionListener;  

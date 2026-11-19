@@ -12,10 +12,11 @@ import java.sql.*;
  *
  * @author felipe.bogo
  */
-public class DaoConectarBD {
+public class DaoConectarBD implements I_Transacao {
 
     private VoConexao voConexao;
     private Connection conexao;
+    private boolean transacaoAberta;
 
     private DaoConectarBD(VoConexao voConexao, Connection conexao) {
         this.voConexao = voConexao;
@@ -49,10 +50,42 @@ public class DaoConectarBD {
         conexao = DriverManager.getConnection(url,
                 this.getVoConexao().getUsuario(),
                 this.getVoConexao().getSenha());
-        conexao.setAutoCommit(true);
+        conexao.setAutoCommit(false);
 
         // retorna conexao
         return conexao;
+    }
+
+    /**
+     * marca o início de uma transação controlada pela camada de negócio.
+     * enquanto estiver aberta, os DAOs não fazem commit por conta própria
+     */
+    @Override
+    public void iniciarTransacao() {
+        this.transacaoAberta = true;
+    }
+
+    @Override
+    public void commit() throws SQLException {
+        try {
+            conexao.commit();
+        } finally {
+            this.transacaoAberta = false;
+        }
+    }
+
+    @Override
+    public void rollback() throws SQLException {
+        try {
+            conexao.rollback();
+        } finally {
+            this.transacaoAberta = false;
+        }
+    }
+
+    @Override
+    public boolean isTransacaoAberta() {
+        return transacaoAberta;
     }
 
     public void desConectar() throws SQLException {

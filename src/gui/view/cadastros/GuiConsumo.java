@@ -5,7 +5,7 @@
 package gui.view.cadastros;
 
 import gui.controller.cadastros.CoConsumo;
-import gui.controller.cadastros.DecimalFormattedField;
+import comp.DecimalFormattedField;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JDialog;

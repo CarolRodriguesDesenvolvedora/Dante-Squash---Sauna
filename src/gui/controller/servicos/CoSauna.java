@@ -5,9 +5,9 @@
 package gui.controller.servicos;
 
 import dao.bd.E_BD;
-import gui.view.serviços.GuiConsumoSauna;
-import gui.view.serviços.GuiPagamentoSauna;
-import gui.view.serviços.GuiSauna;
+import gui.view.servicos.GuiConsumoSauna;
+import gui.view.servicos.GuiPagamentoSauna;
+import gui.view.servicos.GuiSauna;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -31,7 +31,6 @@ public class CoSauna {
     private BoConexao conexao;
     private GuiConsumoSauna guiConsumo;
     private GuiPagamentoSauna guiPagamento;
-    private String dataDeHoje;
 
     // construtor
     public CoSauna(GuiSauna guiSauna, BoConexao conexao) {
@@ -40,7 +39,6 @@ public class CoSauna {
         this.clientes = new ArrayList<>(10);
         this.valorSauna = 0;
         this.conexao = conexao;
-        this.dataDeHoje = ValidarStrings.getDataHoje();
         this.guiConsumo = new GuiConsumoSauna(new JFrame(), true, this.getConexao());
     }
 
@@ -102,8 +100,14 @@ public class CoSauna {
         // pega a data selecionada
         String data = ValidarStrings.calendarToData((Calendar) this.getGui().getjComboBoxData().getSelectedItem());
 
-        if (!this.getBo().validarDataSauna(data)) {
-            JOptionPane.showMessageDialog(this.getGui(), this.getBo().getErro(),
+        // testar a data selecionada
+        if (!this.getBo().isDataDeHoje(data)) {
+            // data de hoje é diferente da data selecionada
+            // não pode inserir cliente em uma data diferente da de hoje
+            JOptionPane.showMessageDialog(this.getGui(), "Não é possível cadastrar "
+                    + "um cliente para a data selecionada!\nSomente é possível "
+                    + "cadastrar clientes para o dia de hoje!\n"
+                    + "Selecione a data corrente!",
                     "Cadastrar Cliente Sauna", JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -166,7 +170,7 @@ public class CoSauna {
         String data = ValidarStrings.calendarToData((Calendar) this.getGui().getjComboBoxData().getSelectedItem());
 
         // testar a data selecionada
-        if (!this.getDataDeHoje().equals(data)) {
+        if (!this.getBo().isDataDeHoje(data)) {
             // data de hoje é diferente da data selecionada
             // não pode inserir cliente em uma data diferente da de hoje
             JOptionPane.showMessageDialog(this.getGui(), "Não é possível excluir "
@@ -238,7 +242,7 @@ public class CoSauna {
         String data = ValidarStrings.calendarToData((Calendar) this.getGui().getjComboBoxData().getSelectedItem());
 
         // testar a data selecionada
-        if (!this.getDataDeHoje().equals(data)) {
+        if (!this.getBo().isDataDeHoje(data)) {
             // data de hoje é diferente da data selecionada
             // não pode inserir cliente em uma data diferente da de hoje
             JOptionPane.showMessageDialog(this.getGui(), "Não é possível cadastrar "
@@ -300,7 +304,7 @@ public class CoSauna {
         String data = ValidarStrings.calendarToData((Calendar) this.getGui().getjComboBoxData().getSelectedItem());
 
         // testar a data selecionada
-        if (!this.getDataDeHoje().equals(data)) {
+        if (!this.getBo().isDataDeHoje(data)) {
             // data de hoje é diferente da data selecionada
             // não pode inserir cliente em uma data diferente da de hoje
             JOptionPane.showMessageDialog(this.getGui(), "Não é possível excluir "
@@ -518,7 +522,4 @@ public class CoSauna {
         this.clientes = clientes;
     }
 
-    private String getDataDeHoje() {
-        return dataDeHoje;
-    }
 }

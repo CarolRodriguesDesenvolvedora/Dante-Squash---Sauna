@@ -8,6 +8,7 @@ package model.bo.bd;
 import dao.bd.DaoConectarBD;
 import dao.bd.DaoConsultarBD;
 import dao.bd.E_BD;
+import dao.bd.I_Transacao;
 import java.sql.SQLException;
 
 /**
@@ -37,6 +38,10 @@ public class BoConexao {
 
     public void desconectar() throws SQLException{
         this.getConexao().desConectar();
+    }
+
+    public I_Transacao getTransacao() {
+        return this.getConexao();
     }
 
     public DaoConectarBD getConexao() {

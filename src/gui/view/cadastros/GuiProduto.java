@@ -4,7 +4,7 @@
  */
 package gui.view.cadastros;
 import gui.controller.cadastros.CoProduto;
-import gui.controller.cadastros.DecimalFormattedField;
+import comp.DecimalFormattedField;
 import javax.swing.JDialog;
 import javax.swing.JFormattedTextField;
 import model.bo.bd.BoConexao;

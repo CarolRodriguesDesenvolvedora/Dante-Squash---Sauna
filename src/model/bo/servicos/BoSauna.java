@@ -28,13 +28,29 @@ public class BoSauna {
     private String erro;
     private int numeroClientes;
     private DaoConsumoSauna dao;
+    private String dataDeHoje;
 
     // construtor
     public BoSauna(BoConexao conexao) {
+        // mantém o construtor antigo para não quebrar as telas
+        this(new DaoConsumoSauna(conexao), ValidarStrings.getDataHoje());
+    }
+
+    // construtor com injeção de dependência (permite testar a regra da data)
+    public BoSauna(DaoConsumoSauna dao, String dataDeHoje) {
         this.vetorClientes = new ArrayList<>();
         this.erro = "";
         this.numeroClientes = 0;
-        this.dao = new DaoConsumoSauna(conexao);
+        this.dao = dao;
+        this.dataDeHoje = dataDeHoje;
+    }
+
+    /**
+     * RN-18: só é possível alterar a sauna (clientes, consumos e pagamentos)
+     * na data de hoje. A regra estava duplicada 4 vezes no CoSauna.
+     */
+    public boolean isDataDeHoje(String data) {
+        return this.dataDeHoje != null && this.dataDeHoje.equals(data);
     }
 
     /**
@@ -90,16 +106,14 @@ public class BoSauna {
      * adiciona um novo cliente a sauna
      */
     public void adicionarCliente(String nome, double valorSauna, String data, BoConsumo boConsumo) throws SQLException, E_BD, ClassNotFoundException {
-        if (!this.validarDataSauna(data)) {
-            return;
-        }
+        // incrementa número de clientes
+        this.numeroClientes++;
 
         // cria objeto do cliente
-        int novoNumeroCliente = this.numeroClientes + 1;
-        VoClienteSauna aux = new VoClienteSauna(new VoCliente(novoNumeroCliente, nome));
+        VoClienteSauna aux = new VoClienteSauna(new VoCliente(numeroClientes, nome));
 
         // adiciona um consumo com o valor padrão da sauna
-        aux.getConsumo().add(new VoConsumo(novoNumeroCliente, data, valorSauna));
+        aux.getConsumo().add(new VoConsumo(numeroClientes, data, valorSauna));
 
         // adicionar consumo da sauna no banco de dados
         if (!boConsumo.insereConsumoSauna(nome, valorSauna, data)) {
@@ -109,7 +123,6 @@ public class BoSauna {
         }
 
         // cria objeto no vetor
-        this.numeroClientes = novoNumeroCliente;
         this.getVetorClientes().add(aux);
     }
 
@@ -121,12 +134,8 @@ public class BoSauna {
         // set vo
         this.getDao().setVo(new VoConsumoSauna(nome, data));
 
-        this.getDao().getConexao().getBd().inTransaction(() -> {
-            if (!this.getDao().excluir()) {
-                throw new SQLException("Não foi possível excluir o cliente da sauna.");
-            }
-            return null;
-        });
+        // excluir da tabela de consumo e da tabela consumoSauna
+        this.getDao().excluir();
 
         // remove da lista de clientes
         this.getVetorClientes().remove(posicao);
@@ -169,13 +178,9 @@ public class BoSauna {
         // recupera consumo
         VoConsumo aux = this.getVetorClientes().get(posicaoCliente).getConsumo().get(posicaoConsumo);
 
+        // excluir da tabela de consumo e da tabela consumoSauna
         this.getDao().setVo(new VoConsumoSauna(aux, nome));
-        this.getDao().getConexao().getBd().inTransaction(() -> {
-            if (!this.getDao().excluirConsumo()) {
-                throw new SQLException("Não foi possível excluir o consumo da sauna.");
-            }
-            return null;
-        });
+        this.getDao().excluirConsumo();
 
         // remove da lista de clientes
         this.getVetorClientes().get(posicaoCliente).getConsumo().remove(posicaoConsumo);
@@ -191,11 +196,11 @@ public class BoSauna {
         // calcula diferenca para fazer ajustes
         double diferenca = valorPago - total;
 
+        // set vo
         this.getDao().setVo(new VoConsumoSauna(nome, data));
-        this.getDao().getConexao().getBd().inTransaction(() -> {
-            this.getDao().alterarPagoConsumosClienteSauna(diferenca);
-            return null;
-        });
+
+        // atualizar status para pago dos consumos, fazer ajustes no valor dos consumos e,        
+        this.getDao().alterarPagoConsumosClienteSauna(diferenca);
 
         // setar o consumo do cliente como pago
         this.getVetorClientes().get(posicao).setConsumoPago(true);
@@ -340,15 +345,6 @@ public class BoSauna {
         // return....
         this.setErro(msg);
         return error;
-    }
-
-    public boolean validarDataSauna(String data) {
-        if (!ValidarStrings.getDataHoje().equals(data)) {
-            this.setErro("Só é possível cadastrar clientes para a data de hoje.");
-            return false;
-        }
-        this.setErro("");
-        return true;
     }
 
     /**

@@ -16,7 +16,7 @@ import model.vo.cadastros.VoProduto;
  *
  * @author dlnotari
  */
-public class DaoProduto implements I_DAO {
+public class DaoProduto implements I_DaoProduto {
     // atributos
     private VoProduto vo;
     private BoConexao conexao;

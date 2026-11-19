@@ -4,6 +4,7 @@
  */
 package dao.cadastros;
 
+import dao.I_DAO;
 import dao.bd.E_BD;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -17,7 +18,7 @@ import model.vo.cadastros.VoPagamento;
  *
  * @author dlnotari
  */
-public class DaoPagamento implements IPagamentoDAO {
+public class DaoPagamento implements I_DAO {
     // atributos
 
     private BoConexao conexao;

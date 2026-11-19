@@ -5,7 +5,7 @@
 package gui.view.cadastros;
 
 import gui.controller.cadastros.CoValores;
-import gui.controller.cadastros.DecimalFormattedField;
+import comp.DecimalFormattedField;
 import javax.swing.JDialog;
 import javax.swing.JFormattedTextField;
 import javax.swing.JTextField;
