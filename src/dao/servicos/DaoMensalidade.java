@@ -154,6 +154,7 @@ public class DaoMensalidade implements I_DAO{
         while (rs.next()) {
             // pega valores
             String data = rs.getString("data");
+            if (data.length() == 7) data = "0" + data;
 
             // pega o mes
             int mesPgto = ValidarStrings.getMesData(data);
@@ -196,7 +197,7 @@ public class DaoMensalidade implements I_DAO{
 
             // testa se a data volta com 7 digitos
             if (data.length() == 7) {
-                data += "0" + data;
+                data = "0" + data;
             }
 
             // pega o mes
@@ -301,5 +302,18 @@ public class DaoMensalidade implements I_DAO{
 
     public void setVoMensalidade(VoMensalidade voMensalidade) {
         this.voMensalidade = voMensalidade;
+    }
+
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterListaReservasComNumeroClientes() {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterListaReservasComNumeroClientes()));
+    }
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterClientesReserva() {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterClientesReserva()));
+    }
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista() {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista()));
     }
 }

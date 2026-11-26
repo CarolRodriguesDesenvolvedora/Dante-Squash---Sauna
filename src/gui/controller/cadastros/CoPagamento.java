@@ -8,7 +8,7 @@ import dao.bd.DaoTabelas;
 import gui.controller.principal.CoConsulta;
 import gui.controller.I_Controller;
 import gui.view.cadastros.GuiPagamento;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -92,7 +92,7 @@ public class CoPagamento implements I_Controller {
      */
     public void pesquisarCliente() {
         // obter lista de clientes
-        ResultSet rs = this.getBoCliente().obterLista();
+        Consulta rs = this.getBoCliente().obterLista();
 
         // cria objeto controlador da tela de consulta
         String title = "Consulta lista de clientes para pagamento";
@@ -244,7 +244,7 @@ public class CoPagamento implements I_Controller {
 
         // obter lista de clientes
         this.getBoConsumo().setVo(new VoConsumo(Integer.parseInt(codCliente)));
-        ResultSet rs = this.getBoConsumo().obterLista(false, false);
+        Consulta rs = this.getBoConsumo().obterLista(false, false);
 
         // cria objeto controlador da tela de consulta
         String title = "Consulta Consumo de clientes";

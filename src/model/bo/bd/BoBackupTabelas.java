@@ -8,8 +8,8 @@ import dao.bd.DaoBackupTabelas;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 import model.bo.cadastros.BoCliente;
 import model.bo.cadastros.BoConsumo;
 import model.bo.cadastros.BoPagamento;
@@ -46,7 +46,7 @@ public class BoBackupTabelas {
      * salvar dados da tabela produtos
      * @return 
      */
-    public boolean salvarTabelaProdutos() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaProdutos() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
@@ -54,7 +54,7 @@ public class BoBackupTabelas {
         BoProduto bo = new BoProduto(new VoProduto(), this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista(true);
+        Consulta rs = bo.obterLista(true);
         
         // testar resultado 
         if (rs == null){
@@ -83,7 +83,7 @@ public class BoBackupTabelas {
      * salvar dados da tabela clientes
      * @return 
      */
-    public boolean salvarTabelaClientes() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaClientes() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
@@ -91,7 +91,7 @@ public class BoBackupTabelas {
         BoCliente bo = new BoCliente(new VoCliente(), this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista(true);
+        Consulta rs = bo.obterLista(true);
         
         // testar resultado 
         if (rs == null){
@@ -120,7 +120,7 @@ public class BoBackupTabelas {
      * salvar dados da tabela valores
      * @return 
      */
-    public boolean salvarTabelaValores() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaValores() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
@@ -128,7 +128,7 @@ public class BoBackupTabelas {
         BoValores bo = new BoValores(new VoValores(), this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista();
+        Consulta rs = bo.obterLista();
         
         // testar resultado 
         if (rs == null){
@@ -157,7 +157,7 @@ public class BoBackupTabelas {
      * salvar dados da tabela consumos
      * @return 
      */
-    public boolean salvarTabelaConsumos() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaConsumos() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
@@ -165,7 +165,7 @@ public class BoBackupTabelas {
         BoConsumo bo = new BoConsumo(new VoConsumo(), this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista(true);
+        Consulta rs = bo.obterLista(true);
         
         // testar resultado 
         if (rs == null){
@@ -194,7 +194,7 @@ public class BoBackupTabelas {
      * salvar dados da tabela consumosSauna
      * @return 
      */
-    public boolean salvarTabelaConsumosSauna() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaConsumosSauna() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
@@ -202,7 +202,7 @@ public class BoBackupTabelas {
         BoSauna bo = new BoSauna(this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista(1);
+        Consulta rs = bo.obterLista(1);
         
         // testar resultado 
         if (rs == null){
@@ -231,7 +231,7 @@ public class BoBackupTabelas {
      * salvar dados da tabela pagamentos
      * @return 
      */
-    public boolean salvarTabelaPagamentos() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaPagamentos() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
@@ -239,7 +239,7 @@ public class BoBackupTabelas {
         BoPagamento bo = new BoPagamento(new VoPagamento(), this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista(true);
+        Consulta rs = bo.obterLista(true);
         
         // testar resultado 
         if (rs == null){
@@ -269,15 +269,15 @@ public class BoBackupTabelas {
      * salvar dados da tabela horariosSquash
      * @return 
      */
-    public boolean salvarTabelaHorariosSquash() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaHorariosSquash() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
         // cria objeto 
-        BoHorarioSquash bo = new BoHorarioSquash(new VoHorarioSquash(), this.getConexao(), null);
+        BoHorarioSquash bo = new BoHorarioSquash(new VoHorarioSquash(), this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista(true);
+        Consulta rs = bo.obterLista(true);
         
         // testar resultado 
         if (rs == null){
@@ -306,7 +306,7 @@ public class BoBackupTabelas {
      * salvar dados da tabela horariosSquash
      * @return 
      */
-    public boolean salvarTabelaMensalidade() throws FileNotFoundException, SQLException, IOException{
+    public boolean salvarTabelaMensalidade() throws FileNotFoundException, IOException{
         // gera timezone
         long timeZone = java.util.Calendar.getInstance().getTimeInMillis();
         
@@ -314,7 +314,7 @@ public class BoBackupTabelas {
         BoMensalidade bo = new BoMensalidade(new VoMensalidade(), this.getConexao());
         
         // obtem a lista de produtos
-        ResultSet rs = bo.obterLista();
+        Consulta rs = bo.obterLista();
         
         // testar resultado 
         if (rs == null){

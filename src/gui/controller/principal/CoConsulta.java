@@ -9,7 +9,7 @@ import gui.view.consulta.GuiMontarJTable;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dialog;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.logging.Level;
@@ -27,13 +27,13 @@ import javax.swing.table.JTableHeader;
  */
 public class CoConsulta {
 
-    private ResultSet rs;
+    private Consulta rs;
     private GuiConsulta gui;
     private boolean retorno;
     private ArrayList objetoConsulta;
     private int tabelaConsultada;
 
-    public CoConsulta(JFrame parent, boolean modal, ResultSet rs, 
+    public CoConsulta(JFrame parent, boolean modal, Consulta rs, 
             String title, int tabelaConsultada) {
         this.rs = rs;
         this.gui = new GuiConsulta(parent, true, title);
@@ -101,7 +101,7 @@ public class CoConsulta {
         int linha = this.getGui().getjTable().getSelectedRow();
 
         // pega o tamanho de colunas do resultado
-        int tamanho = this.getRs().getMetaData().getColumnCount();
+        int tamanho = this.getRs().getColumnCount();
 
         // testa se a linha é maior que o tamanho
         if (linha < 0) {
@@ -173,7 +173,7 @@ public class CoConsulta {
      *
      * @return
      */
-    private ResultSet getRs() {
+    private Consulta getRs() {
         return rs;
     }
 

@@ -4,9 +4,10 @@
  */
 package gui.view.consulta;
 
-import dao.bd.DaoTabelas;
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
+import model.vo.bd.TabelasConsulta;
+import model.vo.bd.Consulta;
+
+
 import java.sql.SQLException;
 import java.sql.Types;
 import javax.swing.table.DefaultTableModel;
@@ -18,10 +19,10 @@ import utils.ValidarStrings;
  */
 public class GuiMontarJTable {
 
-    private ResultSet consulta;
+    private Consulta consulta;
     private int tabelaConsultada;
 
-    public GuiMontarJTable(ResultSet consulta, int tabelaConsultada) {
+    public GuiMontarJTable(Consulta consulta, int tabelaConsultada) {
         this.consulta = consulta;
         this.tabelaConsultada = tabelaConsultada;
     }
@@ -59,19 +60,19 @@ public class GuiMontarJTable {
         // variáveis locais
         Object[] vetorColunas;
         int numColunas;
-        ResultSetMetaData meta;
+        
 
         // busca metadadados da consulta
-        meta = consulta.getMetaData();
+        
 
         // Busca quantidade de colunas
-        numColunas = meta.getColumnCount();
+        numColunas = consulta.getColumnCount();
         consulta.last();
 
         // Monta Vetor Colunas
         vetorColunas = new Object[numColunas];
         for (int j = 0; j < numColunas; j++) {
-            vetorColunas[j] = meta.getColumnLabel(j + 1);
+            vetorColunas[j] = consulta.getColumnLabel(j + 1);
         }
 
 
@@ -83,20 +84,20 @@ public class GuiMontarJTable {
         // variáveis locais
         Object[] vetorLinhas;
         int numColunas;
-        ResultSetMetaData meta;
+        
 
         // busca metadadados da consulta
-        meta = consulta.getMetaData();
+        
 
         // Busca quantidade de colunas
-        numColunas = meta.getColumnCount();
+        numColunas = consulta.getColumnCount();
         consulta.beforeFirst();
 
         // Monta Vetor linhas
         vetorLinhas = new Object[numColunas];
         while (consulta.next()) {
             for (int j = 0; j < numColunas; j++) {
-                switch (meta.getColumnType(j + 1)) {
+                switch (consulta.getColumnType(j + 1)) {
                     case Types.VARCHAR:
                         vetorLinhas[j] = consulta.getString(j + 1).trim();
                         break;
@@ -124,13 +125,13 @@ public class GuiMontarJTable {
                 }
 
                 // ajeita booleans
-                if ((this.tabelaConsultada == DaoTabelas.Consumo) || (this.tabelaConsultada == DaoTabelas.Pagamento)) {
+                if ((this.tabelaConsultada == TabelasConsulta.Consumo) || (this.tabelaConsultada == TabelasConsulta.Pagamento)) {
                     if (vetorLinhas[j].equals("f")) {
                         vetorLinhas[j] = "Não PG";
                     } else if (vetorLinhas[j].equals("t")) {
                         vetorLinhas[j] = "PG";
                     }
-                } else if (this.tabelaConsultada == DaoTabelas.HorariosSquash) {
+                } else if (this.tabelaConsultada == TabelasConsulta.HorariosSquash) {
                     if (vetorLinhas[j].equals("f")) {
                         vetorLinhas[j] = "Aula";
                     } else if (vetorLinhas[j].equals("t")) {

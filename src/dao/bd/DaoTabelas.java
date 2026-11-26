@@ -8,14 +8,14 @@ package dao.bd;
  *
  * @author Daniel
  */
+/** Alias de compatibilidade: identificadores definidos fora da camada DAO. */
 public class DaoTabelas {
-
-    public static int Produto = 1;
-    public static int Cliente = 2;
-    public static int Valores = 3;
-    public static int Consumo = 4;
-    public static int ConsumoSauna = 5;
-    public static int Pagamento = 6;
-    public static int HorariosSquash = 7;
-    public static int Mensalidades = 8;
+    public static final int Produto = model.vo.bd.TabelasConsulta.Produto;
+    public static final int Cliente = model.vo.bd.TabelasConsulta.Cliente;
+    public static final int Valores = model.vo.bd.TabelasConsulta.Valores;
+    public static final int Consumo = model.vo.bd.TabelasConsulta.Consumo;
+    public static final int ConsumoSauna = model.vo.bd.TabelasConsulta.ConsumoSauna;
+    public static final int Pagamento = model.vo.bd.TabelasConsulta.Pagamento;
+    public static final int HorariosSquash = model.vo.bd.TabelasConsulta.HorariosSquash;
+    public static final int Mensalidades = model.vo.bd.TabelasConsulta.Mensalidades;
 }

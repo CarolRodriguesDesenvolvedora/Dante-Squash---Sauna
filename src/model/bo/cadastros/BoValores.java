@@ -6,8 +6,8 @@ package model.bo.cadastros;
 
 import dao.cadastros.DaoValores;
 import dao.bd.E_BD;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.bo.bd.BoConexao;
@@ -48,7 +48,7 @@ public class BoValores implements I_BO {
                         + " no banco de dados");
                 return false;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao salvar as informações dos valores "
                     + "no banco de dados\n" + ex.toString());
@@ -76,7 +76,7 @@ public class BoValores implements I_BO {
                 this.setVo(this.getDao().getVo());
                 return true;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar os valores do banco de dados\n" + ex.getMessage());
             return false;
@@ -85,12 +85,12 @@ public class BoValores implements I_BO {
     }
 
     @Override
-    public ResultSet obterLista() {
+    public Consulta obterLista() {
         // obter lista
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista();
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar os valores do banco de dados\n" + ex.getMessage());
             return null;

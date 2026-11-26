@@ -5,7 +5,7 @@
 package model.bo;
 
 import java.io.Serializable;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 
 /**
  *
@@ -15,7 +15,7 @@ public interface I_BO extends Serializable{
     public boolean salvar();
     public boolean excluir();
     public boolean consultarCodigo(int codigo);
-    public ResultSet obterLista();
+    public Consulta obterLista();
     public boolean validar();
     public String getErro();   
     public int proximoCodigoLivre();

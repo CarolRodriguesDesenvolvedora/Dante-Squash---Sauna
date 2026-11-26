@@ -7,8 +7,8 @@ package model.bo.cadastros;
 import dao.cadastros.DaoProduto;
 import dao.cadastros.I_DaoProduto;
 import dao.bd.E_BD;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.bo.bd.BoConexao;
@@ -59,7 +59,7 @@ public class BoProduto implements I_BO {
                 this.setErro("Houve um erro ao salvar as informações de produto no banco de dados");
                 return false;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao salvar as informações de produto "
                     + "no banco de dados\n" + ex.toString());
@@ -98,7 +98,7 @@ public class BoProduto implements I_BO {
                 this.setErro("Houve um erro ao excluir um produto do banco de dados");
                 return false;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao excluir um produto do banco de dados\n" + ex.getMessage());
             return false;
@@ -127,7 +127,7 @@ public class BoProduto implements I_BO {
                 this.setVo(this.getDao().getVo());
                 return true;
             } 
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar um produto do banco de dados\n" + ex.getMessage());
             return false;
@@ -146,12 +146,12 @@ public class BoProduto implements I_BO {
      * @return
      */
     @Override
-    public ResultSet obterLista() {
+    public Consulta obterLista() {
         // salvar
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista();
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar um produto do banco de dados\n" + ex.getMessage());
             return null;
@@ -166,12 +166,12 @@ public class BoProduto implements I_BO {
      *
      * @return
      */
-    public ResultSet obterLista(boolean tudo) {
+    public Consulta obterLista(boolean tudo) {
         // salvar
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista(tudo);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista(tudo);
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar um produto do banco de dados\n" + ex.getMessage());
             return null;
@@ -190,7 +190,7 @@ public class BoProduto implements I_BO {
     public int proximoCodigoLivre() {
         try {
             return this.getDao().proximoCodigoLivre();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar o próximo código de produto do banco de dados\n" + ex.getMessage());
         }

@@ -10,7 +10,7 @@ import gui.controller.principal.CoConsulta;
 import gui.controller.I_Controller;
 import model.vo.cadastros.VoCliente;
 import gui.view.cadastros.GuiCliente;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.util.ArrayList;
 import java.util.Date;
 import javax.swing.JFrame;
@@ -107,7 +107,7 @@ public class CoCliente implements I_Controller {
     @Override
     public void obterLista() {
         // obter lista de clientes
-        ResultSet rs = this.getBo().obterLista();
+        Consulta rs = this.getBo().obterLista();
 
         // cria objeto controlador da tela de consulta
         String title = "Consulta lista de clientes";

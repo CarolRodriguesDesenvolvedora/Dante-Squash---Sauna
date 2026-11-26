@@ -328,4 +328,17 @@ public class DaoConsumo implements I_DAO {
     public boolean existeChaveEstrangeira() throws SQLException, E_BD, ClassNotFoundException {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
+
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista() {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista()));
+    }
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista(boolean tudo) {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista(tudo)));
+    }
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista(boolean data, boolean descendente) {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista(data, descendente)));
+    }
 }

@@ -9,7 +9,7 @@ import gui.view.servicos.GuiSquash;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Rectangle;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -123,13 +123,13 @@ public class CoSquash {
                 reserva[0] = horario;
 
                 // recupera as informações para o dia, horário e quadra 1
-                ResultSet rs1 = this.getBo().obterLista(dia, horario, 1);
+                Consulta rs1 = this.getBo().obterLista(dia, horario, 1);
 
                 // recupera as informações para o dia, horário e quadra 2
-                ResultSet rs2 = this.getBo().obterLista(dia, horario, 2);
+                Consulta rs2 = this.getBo().obterLista(dia, horario, 2);
 
                 // recupera as informações para o dia, horário e quadra 3
-                ResultSet rs3 = this.getBo().obterLista(dia, horario, 3);
+                Consulta rs3 = this.getBo().obterLista(dia, horario, 3);
 
                 // percorre o resultado da quadra 1
                 String aux = " ";
@@ -194,7 +194,7 @@ public class CoSquash {
                 // adiciona no hashmap
                 gradeQuadra.add(reserva);
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     "(3)Não foi possível localizar os horários das reservas de squash!"
                     + "\nCom isto, não será possível montar a grade de horários!",

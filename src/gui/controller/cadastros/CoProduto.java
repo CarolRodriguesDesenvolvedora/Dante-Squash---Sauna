@@ -9,7 +9,7 @@ import gui.controller.principal.CoConsulta;
 import gui.controller.I_Controller;
 import model.vo.cadastros.VoProduto;
 import gui.view.cadastros.GuiProduto;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.util.ArrayList;
 import javax.swing.JFrame;
 import model.bo.bd.BoConexao;
@@ -107,7 +107,7 @@ public class CoProduto implements I_Controller {
     @Override
     public void obterLista() {
         // obter lista de produtos
-        ResultSet rs = this.getBo().obterLista();
+        Consulta rs = this.getBo().obterLista();
 
         // cria objeto controlador da tela de consulta
         String title = "Consulta lista de produtos";

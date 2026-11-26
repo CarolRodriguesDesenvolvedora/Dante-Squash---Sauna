@@ -6,8 +6,8 @@ package model.bo.bd;
 
 import dao.bd.DaoEsquema;
 import dao.bd.E_BD;
-import java.sql.SQLException;
-import javax.swing.JOptionPane;
+
+
 
 /**
  *
@@ -18,6 +18,8 @@ public class BoEsquemaBD {
 
     private DaoEsquema dao;
     private BoConexao conexao;
+    private String erro = "";
+    public String getErro() { return erro; }
 
     // construtor
     public BoEsquemaBD() {
@@ -46,11 +48,8 @@ public class BoEsquemaBD {
             // conectar
             this.getConexao().conectar();
             System.out.println("conectou");
-        } catch (E_BD | ClassNotFoundException | SQLException ex) {
-            JOptionPane.showMessageDialog(new javax.swing.JFrame(),
-                    "Erro ao conectar no banco de dados!"
-                    + ex.toString(),
-                    "Manipular tabelas do banco de dados!", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            this.erro = "Erro ao conectar no banco de dados!" + ex.toString();
         }
     }
 
@@ -63,11 +62,8 @@ public class BoEsquemaBD {
             this.getConexao().desconectar();
             System.out.println("desconectou");
 
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(new javax.swing.JFrame(),
-                    "Erro ao desconectar no banco de dados!"
-                    + ex.toString(),
-                    "Manipular tabelas do banco de dados!", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            this.erro = "Erro ao desconectar no banco de dados!" + ex.toString();
         }
     }
 
@@ -86,11 +82,8 @@ public class BoEsquemaBD {
 
             // retorna
             return true;
-        } catch (E_BD | ClassNotFoundException | SQLException ex) {
-            JOptionPane.showMessageDialog(new javax.swing.JFrame(),
-                    "Erro ao criar as tabelas no banco de dados!"
-                    + ex.toString(),
-                    "Criação de Tabelas do banco de dados!", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            this.erro = "Erro ao criar as tabelas no banco de dados!" + ex.toString();
         }
         // retorna
         return false;
@@ -111,11 +104,8 @@ public class BoEsquemaBD {
 
             // retorna
             return true;
-        } catch (E_BD | ClassNotFoundException | SQLException ex) {
-            JOptionPane.showMessageDialog(new javax.swing.JFrame(),
-                    "Erro ao criar as tabelas no banco de dados!"
-                    + ex.toString(),
-                    "Criação de Tabelas do banco de dados!", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            this.erro = "Erro ao criar as tabelas no banco de dados!" + ex.toString();
         }
         // retorna
         return false;
@@ -136,11 +126,8 @@ public class BoEsquemaBD {
 
             // retorna
             return true;
-        } catch (E_BD | ClassNotFoundException | SQLException ex) {
-            JOptionPane.showMessageDialog(new javax.swing.JFrame(),
-                    "Erro ao excluir as tabelas no banco de dados!"
-                    + ex.toString(),
-                    "Exclusão de Tabelas do banco de dados!", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            this.erro = "Erro ao excluir as tabelas no banco de dados!" + ex.toString();
         }
         // retorna
         return false;

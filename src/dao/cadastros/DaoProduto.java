@@ -263,4 +263,13 @@ public class DaoProduto implements I_DaoProduto {
     public BoConexao getConexao() {
         return conexao;
     }
+
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista() {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista()));
+    }
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista(boolean tudo) {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista(tudo)));
+    }
 }

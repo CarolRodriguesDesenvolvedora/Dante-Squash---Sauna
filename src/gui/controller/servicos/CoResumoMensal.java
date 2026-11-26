@@ -134,7 +134,7 @@ public class CoResumoMensal {
 
             // montar tabela
             this.criarJTable(valores);
-        } catch (HeadlessException | SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     "Problemas na exibição dos valores consumidos de produtos,"
                     + "sauna e squash!\n"

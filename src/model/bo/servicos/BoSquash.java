@@ -6,8 +6,8 @@ package model.bo.servicos;
 
 import dao.bd.E_BD;
 import dao.servicos.DaoSquash;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 import model.bo.bd.BoConexao;
 
 /**
@@ -32,8 +32,8 @@ public class BoSquash {
      * @throws E_BD
      * @throws ClassNotFoundException 
      */
-    public ResultSet obterLista(int dia, String horario, int quadra) throws SQLException, E_BD, ClassNotFoundException {
-        return this.getDao().obterLista(dia, horario, quadra);
+    public Consulta obterLista(int dia, String horario, int quadra) throws E_BD, ClassNotFoundException {
+        return this.getDao().consultaObterLista(dia, horario, quadra);
     }    
     
     /**

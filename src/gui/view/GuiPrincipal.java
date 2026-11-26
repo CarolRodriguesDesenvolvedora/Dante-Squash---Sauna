@@ -4,7 +4,7 @@
  */
 package gui.view;
 
-import dao.bd.E_BD;
+
 import gui.controller.principal.CoPrincipal;
 import java.awt.Dialog;
 import java.sql.SQLException;
@@ -27,7 +27,7 @@ public class GuiPrincipal extends javax.swing.JFrame {
     /**
      * Creates new form GuiPrincipal
      */
-    public GuiPrincipal() throws E_BD, ClassNotFoundException, SQLException {
+    public GuiPrincipal() throws Exception {
         initComponents();
         this.controller = new CoPrincipal(this);
         this.controller.configuracaoInicial();
@@ -378,7 +378,7 @@ public class GuiPrincipal extends javax.swing.JFrame {
                         Logger.getLogger(GuiPrincipal.class.getName()).log(Level.SEVERE, null, ex);
                     }
                     new GuiPrincipal().setVisible(true);
-                } catch (E_BD | ClassNotFoundException | SQLException ex) {
+                } catch (Exception ex) {
                     Logger.getLogger(GuiPrincipal.class.getName()).log(Level.SEVERE, null, ex);
                 }
             }

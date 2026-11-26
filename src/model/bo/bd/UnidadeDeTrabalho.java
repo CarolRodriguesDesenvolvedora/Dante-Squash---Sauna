@@ -2,7 +2,7 @@ package model.bo.bd;
 
 import dao.bd.E_BD;
 import dao.bd.I_Transacao;
-import java.sql.SQLException;
+
 
 /**
  * Unit of Work + Execute Around (P-01).
@@ -13,7 +13,7 @@ import java.sql.SQLException;
 public class UnidadeDeTrabalho {
 
     public interface Operacao {
-        boolean executar() throws SQLException, E_BD, ClassNotFoundException;
+        boolean executar() throws Exception;
     }
 
     private final I_Transacao transacao;
@@ -31,7 +31,10 @@ public class UnidadeDeTrabalho {
         if (this.transacao.isTransacaoAberta()) {
             try {
                 return operacao.executar();
-            } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            } catch (RuntimeException ex) {
+                this.erro = ex.toString();
+                throw ex;
+            } catch (Exception ex) {
                 this.erro = ex.toString();
                 return false;
             }
@@ -41,7 +44,10 @@ public class UnidadeDeTrabalho {
         boolean sucesso = false;
         try {
             sucesso = operacao.executar();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (RuntimeException ex) {
+            this.erro = ex.toString();
+            throw ex;
+        } catch (Exception ex) {
             this.erro = ex.toString();
         } finally {
             // RuntimeException também desfaz a transação e segue propagando
@@ -58,7 +64,7 @@ public class UnidadeDeTrabalho {
                 this.transacao.rollback();
             }
             return sucesso;
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             this.erro = this.erro + " " + ex.toString();
             return false;
         }

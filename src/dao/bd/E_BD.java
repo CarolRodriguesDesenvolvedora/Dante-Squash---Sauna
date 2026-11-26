@@ -4,7 +4,7 @@
  */
 package dao.bd;
 
-import javax.swing.JOptionPane;
+
 
 /**
  *
@@ -14,7 +14,7 @@ public class E_BD extends Exception {
 
     public E_BD(String message) {
         super(message);
-        showMessage();
+
     }
 
     @Override
@@ -27,9 +27,4 @@ public class E_BD extends Exception {
         return super.toString();
     }
 
-    private void showMessage() {
-        JOptionPane.showConfirmDialog(null, this.getMessage(),
-                "Exceção gerada no acesso ao SGBD",
-                JOptionPane.DEFAULT_OPTION);
-    }
 }

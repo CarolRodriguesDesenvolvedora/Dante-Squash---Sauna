@@ -60,4 +60,9 @@ public class DaoSquash {
     public BoConexao getConexao() {
         return conexao;
     }
+
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista(int dia, String horario, int quadra) {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista(dia, horario, quadra)));
+    }
 }

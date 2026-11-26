@@ -14,7 +14,15 @@ public class Data {
 
     // retorna o número de segundas em um mês, por exemplo
     public static int numeroDiasMes(String dataHoje, int dia) {
-        return 4;
+        if (dia < 1 || dia > 7) throw new IllegalArgumentException("Dia da semana inválido");
+        java.time.LocalDate data = java.time.LocalDate.parse(dataHoje,
+                java.time.format.DateTimeFormatter.ofPattern("ddMMuuuu"));
+        java.time.YearMonth mes = java.time.YearMonth.from(data);
+        int total = 0;
+        for (int i = 1; i <= mes.lengthOfMonth(); i++) {
+            if (mes.atDay(i).getDayOfWeek().getValue() == dia) total++;
+        }
+        return total;
     }
 
     /**

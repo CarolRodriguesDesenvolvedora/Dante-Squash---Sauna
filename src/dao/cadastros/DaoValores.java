@@ -166,4 +166,9 @@ public class DaoValores implements dao.I_DAO{
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     
+
+    /** Adaptacao do cursor JDBC ao contrato de leitura de negocio. */
+    public model.vo.bd.Consulta consultaObterLista() {
+        return dao.bd.ExecucaoBD.executar(() -> new dao.bd.ConsultaJdbc(this.obterLista()));
+    }
 }

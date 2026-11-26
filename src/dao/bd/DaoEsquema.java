@@ -160,37 +160,37 @@ public class DaoEsquema {
     public void excluirTabelas() throws SQLException, E_BD, ClassNotFoundException {
         String sql;
         // excluir tabelas relacionadas
-        sql = "drop table mensalidades";
+        sql = "drop table if exists mensalidades";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela mensalidades excluida!");  
         
-        sql = "drop table horariosSquash";
+        sql = "drop table if exists horariosSquash";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela horariosSquash excluida!");   
         
         // excluir tabelas relacionadas
-        sql = "drop table consumosSauna";
+        sql = "drop table if exists consumosSauna";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela consumosSauna excluida!");        
         
-        sql = "drop table pagamentos";
+        sql = "drop table if exists pagamentos";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela pagamentos excluida!");
         
-        sql = "drop table consumos";
+        sql = "drop table if exists consumos";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela consumos excluida!");
                 
         // excluir tabelas básicas
-        sql = "drop table valores";
+        sql = "drop table if exists valores";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela valores excluida!");
 
-        sql = "drop table clientes";
+        sql = "drop table if exists clientes";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela clientes excluida!");
         
-        sql = "drop table produtos";
+        sql = "drop table if exists produtos";
         this.getBd().executaSQL(sql);
         System.out.println("Tabela produtos excluida!");
         
@@ -221,7 +221,10 @@ public class DaoEsquema {
         
         // inserir um cliente para a sauna
         sql = "insert into clientes values (0, '0000', 'Cliente Sauna', '0', '0')";
-        this.getBd().executaSQL(sql);           
+        this.getBd().executaSQL(sql);
+
+        // Persiste a carga inicial mesmo com autocommit desabilitado.
+        this.getBd().executaSQL("commit");
     }
     
     public DaoConsultarBD getBd() {

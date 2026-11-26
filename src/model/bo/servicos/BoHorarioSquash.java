@@ -6,11 +6,11 @@ package model.bo.servicos;
 
 import dao.bd.E_BD;
 import dao.servicos.DaoHorariosSquash;
-import gui.controller.servicos.CoHorarioSquash;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+
+import model.vo.bd.Consulta;
+
 import java.util.ArrayList;
-import javax.swing.JOptionPane;
+
 import model.bo.bd.BoConexao;
 import model.bo.cadastros.BoCliente;
 import model.vo.cadastros.VoCliente;
@@ -27,15 +27,39 @@ public class BoHorarioSquash implements model.bo.I_BO {
     private BoConexao conexao;
     private String erro;
     private DaoHorariosSquash dao;
-    private CoHorarioSquash co;
+    private boolean substituirReserva;
 
     // construtor
-    public BoHorarioSquash(VoHorarioSquash vo, BoConexao conexao, CoHorarioSquash co) {
+    public BoHorarioSquash(VoHorarioSquash vo, BoConexao conexao) {
         this.vo = vo;
         this.conexao = conexao;
         this.erro = "";
         this.dao = new DaoHorariosSquash(vo, conexao);
-        this.co = co;
+        this.substituirReserva = false;
+    }
+
+    /** Injeção de persistência para testes de substituição de reservas. */
+    public BoHorarioSquash(VoHorarioSquash vo, BoConexao conexao, DaoHorariosSquash dao) {
+        this.vo = vo;
+        this.conexao = conexao;
+        this.dao = dao;
+        this.erro = "";
+        this.substituirReserva = false;
+    }
+
+    /** Verifica sobreposicao sem abrir qualquer janela Swing. */
+    public boolean existeReserva() {
+        try {
+            this.getDao().setVo(this.getVo());
+            return this.getDao().existeCodigo();
+        } catch (Exception ex) {
+            this.setErro("Nao foi possivel verificar a reserva existente: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    public void setSubstituirReserva(boolean substituirReserva) {
+        this.substituirReserva = substituirReserva;
     }
 
     /**
@@ -47,7 +71,7 @@ public class BoHorarioSquash implements model.bo.I_BO {
         BoCliente boCliente = new BoCliente(null, this.getConexao());
 
         // obter lista de clientes
-        ResultSet rs = boCliente.obterLista();
+        Consulta rs = boCliente.obterLista();
 
         // declara lista
         ArrayList<VoCliente> clientes = null;
@@ -64,7 +88,7 @@ public class BoHorarioSquash implements model.bo.I_BO {
                 // adiciona na coleção        
                 clientes.add(voAux);
             }
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             this.setErro("Não foi possível obter a lista de clientes!" + ex.toString());
             return null;
         }
@@ -81,9 +105,10 @@ public class BoHorarioSquash implements model.bo.I_BO {
     public boolean salvar() {
         // valida os campos necessários
         if (!this.validar()) {
+            this.substituirReserva = false;
             return false;
         }
-        
+
         try {
             // set vo
             this.getDao().setVo(this.getVo());
@@ -92,13 +117,9 @@ public class BoHorarioSquash implements model.bo.I_BO {
             // existir
             if (this.getDao().existeCodigo()) {
 
-                // pede se quer limpar os campos
-                int resp = JOptionPane.showConfirmDialog(co.getGui(),
-                        "Já existe uma reserva para este horário! "
-                        + "Desejar substituir a reserva existente?",
-                        "Cadastrar Horários Quadra de Squash", JOptionPane.YES_NO_OPTION);
-                if (resp == JOptionPane.NO_OPTION) {
-                    this.setErro("Inclusão cancelada pelo usuário!");
+                // A confirmacao de substituicao pertence ao Controller, nunca ao BO.
+                if (!substituirReserva) {
+                    this.setErro("Ja existe reserva para este horario; confirmacao necessaria.");
                     return false;
                 }
 
@@ -124,13 +145,15 @@ public class BoHorarioSquash implements model.bo.I_BO {
                     return false;
                 }
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao salvar as informações da reserva de um cliente "
                     + "no banco de dados\n" + ex.toString());
             return false;
+        } finally {
+            // Uma confirmação só pode valer para uma tentativa de salvamento.
+            substituirReserva = false;
         }
 
-        // return
         return true;
         
     }
@@ -150,7 +173,7 @@ public class BoHorarioSquash implements model.bo.I_BO {
                 this.setErro("Houve um erro ao excluir uma reserva de um cliente do banco de dados");
                 return false;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao excluir uma reserva de um cliente do banco de dados\n" + ex.getMessage());
             return false;
         }
@@ -174,7 +197,7 @@ public class BoHorarioSquash implements model.bo.I_BO {
                 this.setErro("Erro ao consultar uma reserva de um cliente do banco de dados!");
                 return false;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar a reserva de um cliente do banco de dados\n" + ex.getMessage());
             return false;
         }
@@ -191,13 +214,13 @@ public class BoHorarioSquash implements model.bo.I_BO {
      * @return
      */
     @Override
-    public ResultSet obterLista() {
+    public Consulta obterLista() {
         // consultar
-        ResultSet resultado;
+        Consulta resultado;
         try {
             this.getDao().setVo(this.getVo());
-            resultado = this.getDao().obterLista();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista();
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar um cliente do banco de dados\n" + ex.getMessage());
             return null;
         }
@@ -211,12 +234,12 @@ public class BoHorarioSquash implements model.bo.I_BO {
      *
      * @return
      */
-    public ResultSet obterLista(boolean tudo) {
+    public Consulta obterLista(boolean tudo) {
         // consultar
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista(tudo);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista(tudo);
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar um cliente do banco de dados\n" + ex.getMessage());
             return null;
         }
@@ -240,7 +263,7 @@ public class BoHorarioSquash implements model.bo.I_BO {
             this.getDao().setVo(this.getVo());
 
             // obtem lista
-            ResultSet resultado = this.getDao().obterListaReservaCliente();
+            Consulta resultado = this.getDao().consultaObterListaReservaCliente();
 
             // percorre o resultado
             while (resultado.next()) {
@@ -252,7 +275,7 @@ public class BoHorarioSquash implements model.bo.I_BO {
                 // adiciona resultado
                 lista.add(voAux);
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar um cliente do banco de dados\n" + ex.getMessage());
             return null;
         }

@@ -172,7 +172,7 @@ public class CoPagamentoSauna implements I_Controller {
                 this.getGui().setVisible(false);
             }
 
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     this.getBo().getErro() + "\n" + ex.toString(),
                     "Cadastrar Pagamento Cliente Sauna", JOptionPane.ERROR_MESSAGE);

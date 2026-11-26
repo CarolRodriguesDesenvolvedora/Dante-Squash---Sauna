@@ -233,7 +233,7 @@ public class CoPrincipal {
         this.conexao = new BoConexao();
         try {
             this.conexao.conectar();
-        } catch (E_BD | ClassNotFoundException | SQLException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(CoProduto.class.getName()).log(Level.SEVERE, null, ex);
             // houve erro
             JOptionPane.showMessageDialog(this.getGuiPrincipal(),
@@ -254,7 +254,7 @@ public class CoPrincipal {
             JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
                     "Conexão com o banco de dados foi encerrada com sucesso",
                     "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
                     "Conexão com o banco de dados não foi encerrada com sucesso",
                     "Conexão com o SGBD", JOptionPane.ERROR_MESSAGE);
@@ -269,36 +269,32 @@ public class CoPrincipal {
      */
     public void criarBancoDados() {
         BoEsquemaBD esquema = new BoEsquemaBD(this.getConexao());
-        
-        // cria tabela
-        if (esquema.criarTabelas()) {
-            JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "Banco de dados criado com sucesso",
-                    "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);
+        if (!esquema.criarTabelas()) {
+            JOptionPane.showMessageDialog(this.getGuiPrincipal(), esquema.getErro(),
+                    "Criacao do banco de dados", JOptionPane.ERROR_MESSAGE);
+            return;
         }
-        
-        // insere valores default
-        if (esquema.criarValoresDefault()) {
-            JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "Banco de dados criado com sucesso",
-                    "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);
+        if (!esquema.criarValoresDefault()) {
+            JOptionPane.showMessageDialog(this.getGuiPrincipal(), esquema.getErro(),
+                    "Dados iniciais do banco", JOptionPane.ERROR_MESSAGE);
+            return;
         }
-        
+        JOptionPane.showMessageDialog(this.getGuiPrincipal(),
+                "Banco de dados e valores iniciais criados com sucesso.",
+                "Conexao com o SGBD", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    /**
-     * *
-     * excluir banco de dados
-     *
-     * @return
-     */
+    /** Excluir banco de dados sem exibir mensagens na camada de negocio. */
     public void excluirBancoDados() {
         BoEsquemaBD esquema = new BoEsquemaBD(this.getConexao());
-        if (esquema.excluirTabelas()) {
-            JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "Banco de dados excluído com sucesso",
-                    "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);
+        if (!esquema.excluirTabelas()) {
+            JOptionPane.showMessageDialog(this.getGuiPrincipal(), esquema.getErro(),
+                    "Exclusao do banco de dados", JOptionPane.ERROR_MESSAGE);
+            return;
         }
+        JOptionPane.showMessageDialog(this.getGuiPrincipal(),
+                "Banco de dados excluido com sucesso", "Conexao com o SGBD",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     public GuiProduto getGuiProduto() {

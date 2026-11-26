@@ -11,7 +11,7 @@ import gui.view.servicos.GuiFluxoCaixa;
 import java.awt.Color;
 import java.awt.HeadlessException;
 import java.awt.Rectangle;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.sql.SQLException;
 import java.util.Calendar;
 import javax.swing.JFrame;
@@ -112,7 +112,7 @@ public class CoFluxoCaixa {
 
             // pesquisa os valores de consumo
             this.pesquisarConsumoCliente(data);
-        } catch (HeadlessException | SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     "Problemas na exibição dos valores consumidos de produtos,"
                     + "sauna e squash!\n"
@@ -130,7 +130,7 @@ public class CoFluxoCaixa {
         this.getBoConsumo().setErro("");
 
         // obter lista de consumo do cliente        
-        ResultSet rs = this.getBoConsumo().obterLista(true, true);
+        Consulta rs = this.getBoConsumo().obterLista(true, true);
 
         // testa se houve erro
         if (!this.getBoConsumo().getErro().isEmpty()) {

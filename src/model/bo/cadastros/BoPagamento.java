@@ -6,8 +6,8 @@ package model.bo.cadastros;
 
 import dao.cadastros.DaoPagamento;
 import dao.bd.E_BD;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.bo.bd.BoConexao;
@@ -25,6 +25,7 @@ public class BoPagamento implements I_BO {
     private DaoPagamento dao;
     private String erro;
     private BoConexao conexao;
+    private final java.util.function.ToIntFunction<VoConsumo> sequenciaSaldo;
     
     // atributos para controle de pagamento
     private double desconto;
@@ -32,10 +33,18 @@ public class BoPagamento implements I_BO {
 
     // construtor
     public BoPagamento(VoPagamento vo, BoConexao conexao) {
+        this(vo, conexao, new DaoPagamento(conexao, vo),
+                aux -> new BoConsumo(aux, conexao).proximoCodigoLivre());
+    }
+
+    /** Permite testar a operação de pagamento isoladamente do banco. */
+    public BoPagamento(VoPagamento vo, BoConexao conexao, DaoPagamento dao,
+            java.util.function.ToIntFunction<VoConsumo> sequenciaSaldo) {
         this.vo = vo;
         this.conexao = conexao;
         this.erro = "";
-        this.dao = new DaoPagamento(conexao, vo);
+        this.dao = dao;
+        this.sequenciaSaldo = sequenciaSaldo;
     }
 
     /**
@@ -50,10 +59,10 @@ public class BoPagamento implements I_BO {
         }
         try {
             // testa se houve diferença entre o valor pago e o total, 
-            double diferenca = this.totalPagar() - this.getValorPago() - this.getDesconto();
+            double diferenca = RegraPagamento.calcularDiferenca(this.totalPagar(), this.getValorPago(), this.getDesconto());
             
             // se houve diferença, muda o total pago para parcial
-            if (diferenca == 0)
+            if (RegraPagamento.pagamentoTotal(diferenca))
                 this.getVo().setPagarTudo(true);
             else
                 this.getVo().setPagarTudo(false);            
@@ -67,20 +76,25 @@ public class BoPagamento implements I_BO {
 
             // após o pagamento feito, altera o status de pago de consumo para true e,
             // testa se houve desconto, se sim, aplica o desconto no primeiro consumo
-            this.getDao().alterarPagoConsumosCliente(desconto);
+            if (!this.getDao().alterarPagoConsumosCliente(desconto)) {
+                this.setErro("Não foi possível quitar os consumos do cliente!");
+                return false;
+            }
 
             // testa se houve diferença entre o valor pago e o total, e gera
             // um novo lançamento na tabela de consumo
-            if (diferenca != 0){
+            if (!RegraPagamento.pagamentoTotal(diferenca)){
                 // gera um novo registro de consumo
                 VoConsumo aux = new VoConsumo(vo.getCodigoCliente(), String.valueOf(vo.getData()), 0,
                         1, false, 0, diferenca);
-                BoConsumo boConsumo = new BoConsumo(aux, conexao);
-                int sequencia = boConsumo.proximoCodigoLivre();
+                int sequencia = sequenciaSaldo.applyAsInt(aux);
                 aux.setSequencia(sequencia);
-                this.getDao().criarConsumoCliente(aux);
+                if (!this.getDao().criarConsumoCliente(aux)) {
+                    this.setErro("Não foi possível gerar o saldo do pagamento!");
+                    return false;
+                }
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao salvar as informações de pagamento "
                     + "no banco de dados\n" + ex.toString());
@@ -114,13 +128,13 @@ public class BoPagamento implements I_BO {
      * @return 
      */    
     @Override
-    public ResultSet obterLista() {
+    public Consulta obterLista() {
         // salvar
-        ResultSet resultado;
+        Consulta resultado;
         try {
             this.getDao().setVo(this.getVo());
-            resultado = this.getDao().obterLista();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista();
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao pagamento de um cliente do banco de dados\n" + ex.getMessage());
             return null;
@@ -134,12 +148,12 @@ public class BoPagamento implements I_BO {
      * usado para backuo
      * @return 
      */    
-    public ResultSet obterLista(boolean tudo) {
+    public Consulta obterLista(boolean tudo) {
         // salvar
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista(tudo);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista(tudo);
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao pagamento de um cliente do banco de dados\n" + ex.getMessage());
             return null;
@@ -205,7 +219,7 @@ public class BoPagamento implements I_BO {
         try {
             this.getDao().setVo(this.getVo());
             return this.getDao().proximoCodigoLivre();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar o próximo código de pagamento do banco de dados\n" + ex.getMessage());
         }
@@ -227,7 +241,7 @@ public class BoPagamento implements I_BO {
         try {
             this.getDao().setVo(this.getVo());
             return this.getDao().totalPagar();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao calcular o total a ser pago por um cliente\n" + ex.getMessage());
             return 0;
@@ -245,7 +259,7 @@ public class BoPagamento implements I_BO {
             if (!this.getDao().salvar(true)) {
                 this.setErro("Houve um erro ao salvar as informações de pagamento no banco de dados");
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(BoProduto.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao salvar as informações de pagamento"
                     + "do consumo da sauna no banco de dados\n" + ex.toString());

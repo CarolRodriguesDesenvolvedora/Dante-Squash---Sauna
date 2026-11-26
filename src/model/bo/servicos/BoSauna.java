@@ -6,8 +6,9 @@ package model.bo.servicos;
 
 import dao.servicos.DaoConsumoSauna;
 import dao.bd.E_BD;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import dao.bd.ExecucaoBD;
+import model.vo.bd.Consulta;
+
 import java.util.ArrayList;
 import model.bo.bd.BoConexao;
 import model.bo.cadastros.BoConsumo;
@@ -56,7 +57,7 @@ public class BoSauna {
     /**
      * mostra o que um cliente consumiu na sauna
      */
-    public ArrayList<String> buscarConsumoCliente(int posicao) throws SQLException, E_BD, ClassNotFoundException {
+    public ArrayList<String> buscarConsumoCliente(int posicao) throws E_BD, ClassNotFoundException {
         // cria objetos temporários
         ArrayList<String> aux = new ArrayList<>(5);
         double total = 0;
@@ -105,7 +106,7 @@ public class BoSauna {
      * *
      * adiciona um novo cliente a sauna
      */
-    public void adicionarCliente(String nome, double valorSauna, String data, BoConsumo boConsumo) throws SQLException, E_BD, ClassNotFoundException {
+    public void adicionarCliente(String nome, double valorSauna, String data, BoConsumo boConsumo) throws E_BD, ClassNotFoundException {
         // incrementa número de clientes
         this.numeroClientes++;
 
@@ -130,12 +131,12 @@ public class BoSauna {
      * *
      * exclui um cliente da sauna
      */
-    public void excluirCliente(String nome, String data, int posicao) throws SQLException, E_BD, ClassNotFoundException {
+    public void excluirCliente(String nome, String data, int posicao) throws E_BD, ClassNotFoundException {
         // set vo
         this.getDao().setVo(new VoConsumoSauna(nome, data));
 
         // excluir da tabela de consumo e da tabela consumoSauna
-        this.getDao().excluir();
+        ExecucaoBD.executar(() -> this.getDao().excluir());
 
         // remove da lista de clientes
         this.getVetorClientes().remove(posicao);
@@ -145,13 +146,13 @@ public class BoSauna {
      * *
      * adiciona um novo consumo de cliente a sauna
      */
-    public void adicionarConsumoCliente(String nome, String data, int posicao) throws SQLException, E_BD, ClassNotFoundException {
+    public void adicionarConsumoCliente(String nome, String data, int posicao) throws E_BD, ClassNotFoundException {
         // cria vo
         this.getDao().getVo().setNome(nome);
         this.getDao().getVo().setData(data);
 
         // recupera os dados do banco de dados
-        ResultSet rs = this.getDao().obterLista();
+        Consulta rs = this.getDao().consultaObterLista();
 
         // percorre a consulta
         ArrayList<VoConsumo> consumo = new ArrayList<>();
@@ -171,7 +172,7 @@ public class BoSauna {
      * exclui um cliente da sauna
      */
     public void excluirConsumoCliente(String nome, String data, int posicaoCliente,
-            int posicaoConsumo) throws SQLException, E_BD, ClassNotFoundException {
+            int posicaoConsumo) throws E_BD, ClassNotFoundException {
         // set vo
         this.getDao().setVo(new VoConsumoSauna(nome, data));
 
@@ -180,7 +181,7 @@ public class BoSauna {
 
         // excluir da tabela de consumo e da tabela consumoSauna
         this.getDao().setVo(new VoConsumoSauna(aux, nome));
-        this.getDao().excluirConsumo();
+        ExecucaoBD.executar(() -> this.getDao().excluirConsumo());
 
         // remove da lista de clientes
         this.getVetorClientes().get(posicaoCliente).getConsumo().remove(posicaoConsumo);
@@ -191,7 +192,7 @@ public class BoSauna {
      * gerar pagamento cliente
      */
     public boolean gerarPagamentoCliente(String nome, String data, int posicao,
-            double total, double valorPago) throws SQLException, E_BD, ClassNotFoundException {
+            double total, double valorPago) throws E_BD, ClassNotFoundException {
 
         // calcula diferenca para fazer ajustes
         double diferenca = valorPago - total;
@@ -200,7 +201,7 @@ public class BoSauna {
         this.getDao().setVo(new VoConsumoSauna(nome, data));
 
         // atualizar status para pago dos consumos, fazer ajustes no valor dos consumos e,        
-        this.getDao().alterarPagoConsumosClienteSauna(diferenca);
+        ExecucaoBD.executar(() -> { this.getDao().alterarPagoConsumosClienteSauna(diferenca); return null; });
 
         // setar o consumo do cliente como pago
         this.getVetorClientes().get(posicao).setConsumoPago(true);
@@ -213,12 +214,12 @@ public class BoSauna {
      * obtem a lista de clientes e consumo da sauna para uma data especifica
      * @param data 
      */
-    public ArrayList<String> obterLista(String data) throws SQLException, E_BD, ClassNotFoundException {
+    public ArrayList<String> obterLista(String data) throws E_BD, ClassNotFoundException {
         // set vo
         this.getDao().getVo().setData(data);
 
         // executa a consulta
-        ResultSet rs = this.getDao().obterLista(true);
+        Consulta rs = this.getDao().consultaObterLista(true);
 
         // zera número de clientes
         this.numeroClientes = 0;
@@ -246,7 +247,7 @@ public class BoSauna {
             ArrayList<VoConsumo> listaConsumo = new ArrayList<>();
 
             // buscar informações de consumo 
-            ResultSet rs1 = this.getDao().obterListaConsumo(nome, data);
+            Consulta rs1 = this.getDao().consultaObterListaConsumo(nome, data);
 
             // varre lista de consumos
             boolean pagoTotal = false;
@@ -284,12 +285,12 @@ public class BoSauna {
      *
      * @return
      */
-    public ResultSet obterLista(int tudo) {
+    public Consulta obterLista(int tudo) {
         // salvar
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista(tudo);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista(tudo);
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar um produto do banco de dados\n" + ex.getMessage());
             return null;
         }
@@ -302,13 +303,13 @@ public class BoSauna {
      * *
      * calcula valor a ser pago
      */
-    public double getValorASerPago(String nome, String data, int posicao) throws SQLException, E_BD, ClassNotFoundException {
+    public double getValorASerPago(String nome, String data, int posicao) throws E_BD, ClassNotFoundException {
         // cria vo
         this.getDao().getVo().setNome(nome);
         this.getDao().getVo().setData(data);
 
         // recupera os dados do banco de dados
-        double total = this.getDao().getValorASerPago();
+        double total = ExecucaoBD.executar(() -> this.getDao().getValorASerPago());
 
         // retorna
         return total;

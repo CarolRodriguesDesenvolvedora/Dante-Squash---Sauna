@@ -7,8 +7,8 @@ package model.bo.servicos;
 import dao.bd.E_BD;
 import dao.cadastros.DaoConsumo;
 import dao.servicos.DaoMensalidade;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.bo.I_BO;
@@ -31,7 +31,7 @@ import utils.ValidarStrings;
 public class BoMensalidade implements I_BO{
     // atributos
     private VoMensalidade voMensalidade;
-    private StringBuilder textoJanela;
+    private StringBuilder textoJanela = new StringBuilder();
     private VoHorarioSquash vo;
     private DaoConsumo daoConsumo;
     private BoCliente boCliente;
@@ -123,41 +123,24 @@ public class BoMensalidade implements I_BO{
         int dia1 = voValores.getVencimento1();
         int dia2 = voValores.getVencimento2();
         int dia3 = voValores.getVencimento3();
-        boolean gerou = false;
-
-        // verifica se a multa 1 já foi gerada
-        if (this.verificarMultasGeradas(mesHoje, anoHoje, VoProduto.MultaMensalidade1)) {
-            this.setErro(this.getErro() + "As multas deste mês já foram geradas!");
-            return false;
-        }
-
-        // verificar  se está no período de gerar a multa1
+        int codigoMulta;
+        double valor;
         if (estaNoPeriodoMulta1(diaHoje, dia1, dia2, dia3)) {
-            double valor = voValores.getValorSquashMensal2() - voValores.getValorSquashMensal1();
-            this.gerarMulta(valor, dataHoje, mesHoje, anoHoje, VoProduto.MultaMensalidade1);
-            gerou = true;
+            codigoMulta = VoProduto.MultaMensalidade1;
+            valor = voValores.getValorSquashMensal2() - voValores.getValorSquashMensal1();
+        } else if (estaNoPeriodoMulta2(diaHoje, dia1, dia3)) {
+            codigoMulta = VoProduto.MultaMensalidade2;
+            valor = voValores.getValorSquashMensal3() - voValores.getValorSquashMensal2();
         } else {
-            // verifica se a multa 2 já foi gerada
-            if (this.verificarMultasGeradas(mesHoje, anoHoje, VoProduto.MultaMensalidade2)) {
-                this.setErro(this.getErro() + "As multas deste mês já foram geradas!");
-                return false;
-            } else {
-                if (estaNoPeriodoMulta2(diaHoje, dia1, dia3)) {
-                    double valor = voValores.getValorSquashMensal3() - voValores.getValorSquashMensal2();
-                    this.gerarMulta(valor, dataHoje, mesHoje, anoHoje, VoProduto.MultaMensalidade2);
-                    gerou = true;
-                }
-            }
-        }
-
-        // testa se não gerou
-        if (!gerou) {
             this.setErro("As multas não foram geradas porque está fora do período correto!");
             return false;
         }
-
-        // return
-        return true;
+        if (this.verificarMultasGeradas(mesHoje, anoHoje, codigoMulta)) {
+            this.setErro("As multas deste mês já foram geradas!");
+            return false;
+        }
+        // Propaga falhas para a unidade de trabalho realizar rollback.
+        return this.gerarMulta(valor, dataHoje, mesHoje, anoHoje, codigoMulta);
     }
 
     /**
@@ -178,7 +161,7 @@ public class BoMensalidade implements I_BO{
             this.getDao().setVo(this.getVo());
 
             // busca todas as reservas com o número de clientes   
-            ResultSet rs = this.getDao().obterListaReservasComNumeroClientes();
+            Consulta rs = this.getDao().consultaObterListaReservasComNumeroClientes();
 
             // percorre laço
             while (rs.next()) {
@@ -196,7 +179,7 @@ public class BoMensalidade implements I_BO{
                 this.getDao().setVo(voAux);
 
                 // busca os clientes de cada reserva de acordo com a resposta acima
-                ResultSet rs1 = this.getDao().obterClientesReserva();
+                Consulta rs1 = this.getDao().consultaObterClientesReserva();
 
                 // calcula o total a ser pago por cada cliente
                 double mensalidade;
@@ -254,7 +237,7 @@ public class BoMensalidade implements I_BO{
                             + ValidarStrings.formatarDouble(mensalidade) + "\n");
                 }
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao gerar as mensalidades para os clientes"
                     + "do squash!\n" + ex.toString());
             return false;
@@ -279,7 +262,7 @@ public class BoMensalidade implements I_BO{
             this.getDao().setVo(this.getVo());
 
             // busca todas as reservas com o número de clientes   
-            ResultSet rs = this.getDao().obterListaReservasComNumeroClientes();
+            Consulta rs = this.getDao().consultaObterListaReservasComNumeroClientes();
 
             // percorre laço
             while (rs.next()) {
@@ -306,7 +289,7 @@ public class BoMensalidade implements I_BO{
                 this.getDao().setVo(voAux);
 
                 // busca os clientes de cada reserva de acordo com a resposta acima
-                ResultSet rs1 = this.getDao().obterClientesReserva();
+                Consulta rs1 = this.getDao().consultaObterClientesReserva();
 
                 // percorre a lista de clientes
                 while (rs1.next()) {
@@ -338,7 +321,7 @@ public class BoMensalidade implements I_BO{
                     }
                 }
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao gerar a primeira multa para os clientes"
                     + "do squash!\n" + ex.toString());
             return false;
@@ -381,7 +364,7 @@ public class BoMensalidade implements I_BO{
         try {
             // return
             return this.getDao().verificarMensalidadePaga(codigoCliente, mes, ano, codigoProdutoMensalidade);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao pesquisar se a mensalidade de um cliente"
                     + " foi paga!\n" + ex.toString());
             return false;
@@ -393,7 +376,7 @@ public class BoMensalidade implements I_BO{
         try {
             // return
             return this.getDao().verificarMensalidadadesMultasGeradas(mes, ano, codigoMulta);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao pesquisar se a multa de um cliente"
                     + " já foi gerada!\n" + ex.toString());
             return false;
@@ -462,12 +445,12 @@ public class BoMensalidade implements I_BO{
     }
 
     @Override
-    public ResultSet obterLista() {
+    public Consulta obterLista() {
         // obter lista
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista();
+        } catch (Exception ex) {
             Logger.getLogger(BoMensalidade.class.getName()).log(Level.SEVERE, null, ex);
             this.setErro("Houve um erro ao consultar as mensalidades geradas do banco de dados\n" + ex.getMessage());
             return null;

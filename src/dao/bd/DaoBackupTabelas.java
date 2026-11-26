@@ -8,8 +8,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 
 /**
  *
@@ -32,7 +32,7 @@ public class DaoBackupTabelas {
      * @param rs
      * @param file 
      */
-    public void salvarTabelaProdutos(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+    public void salvarTabelaProdutos(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         
@@ -80,7 +80,7 @@ public class DaoBackupTabelas {
      * @param rs
      * @param file 
      */
-    public void salvarTabelaClientes(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+    public void salvarTabelaClientes(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         
@@ -136,7 +136,7 @@ public class DaoBackupTabelas {
      * @param rs
      * @param file 
      */
-    public void salvarTabelaValores(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+    public void salvarTabelaValores(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         
@@ -204,7 +204,7 @@ public class DaoBackupTabelas {
      * @param rs
      * @param file 
      */
-    public void salvarTabelaConsumos(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+    public void salvarTabelaConsumos(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         
@@ -261,7 +261,7 @@ public class DaoBackupTabelas {
      * @param rs
      * @param file 
      */
-    public void salvarTabelaConsumosSauna(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+    public void salvarTabelaConsumosSauna(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         
@@ -307,7 +307,7 @@ public class DaoBackupTabelas {
      * @param rs
      * @param file 
      */
-    public void salvarTabelaPagamentos(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+    public void salvarTabelaPagamentos(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         
@@ -357,7 +357,7 @@ public class DaoBackupTabelas {
      * @param rs
      * @param file 
      */
-    public void salvarTabelaHorariosSquash(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+    public void salvarTabelaHorariosSquash(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         
@@ -408,7 +408,7 @@ public class DaoBackupTabelas {
               +"primary key (codigo_cliente, dia, horario, quadra, mes, ano),"
               +"foreign key (dia, horario, quadra, codigo_cliente) references horariossquash (dia, horario, quadra, codigo_cliente))";
      */
-   public void salvarTabelaMensalidade(ResultSet rs, File file) throws FileNotFoundException, SQLException, IOException{
+   public void salvarTabelaMensalidade(Consulta rs, File file) throws FileNotFoundException, IOException{
         // abre arquivo
         RandomAccessFile raf = new RandomAccessFile(file, "rw");
         

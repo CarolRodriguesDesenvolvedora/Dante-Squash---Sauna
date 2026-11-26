@@ -35,7 +35,7 @@ As regras RN-01–RN-08 continuam nos cadastros e consumos; RN-09–RN-10 no fec
 - **Fluxos compostos:** pagamento, registro do cliente da sauna e operações de exclusão/pagamento da sauna agrupam as gravações relacionadas para evitar estados parciais.
 - **Separação de camadas:** a regra RN-18 agora é validada em `BoSauna`; o controlador apenas apresenta a mensagem. `BoPagamento` recebe `IPagamentoDAO` por construtor, mantendo o construtor padrão usado pela interface.
 - **Cálculos testáveis:** `RegraPagamento` e `CalculoMensalidade` isolam cálculos sem dependência de Swing ou JDBC. Os códigos reservados dos produtos já eram constantes em `VoProduto`; o código reservado do cliente da sauna foi explicitado em `VoCliente`.
-- **Compatibilidade:** as telas Swing, o PostgreSQL/JDBC e as operações existentes foram mantidos. `comp.JCalendar` já existe no repositório. O pacote de views de serviços ainda usa o nome legado com acento; sua migração deve ser feita como mudança mecânica separada, incluindo os formulários gerados.
+- **Compatibilidade:** as telas Swing, o PostgreSQL/JDBC e as operações existentes foram mantidos. `comp.JCalendar` já existe no repositório. O pacote de views de serviços ainda usa o nome legado com acento; sua migração deve ser feita como mudança mecânica separada, incluindo os formulários gerados. Obs.: Durante a criação dos testes automatizados, o pacote de views de serviços foi padronizado para gui.view.servicos, eliminando o diretório legado duplicado e mantendo os arquivos Java e os formulários .form associados.
 
 ## Defeitos tratados
 
@@ -51,7 +51,7 @@ As regras RN-01–RN-08 continuam nos cadastros e consumos; RN-09–RN-10 no fec
 - **IA:** Copilot SDK no VS Code, para leitura assistida, implementação e revisão dos pontos de mudança.
 - **IDE/diagnósticos:** Visual Studio Code com suporte Java; os arquivos alterados foram verificados pelos diagnósticos do workspace.
 - **Testes executáveis:** `src/testes/TesteRegrasFinanceiras.java` verifica o saldo de um pagamento parcial, a classificação de pagamento integral, a divisão da mensalidade de jogo e o cálculo de aula.
-- **Banco:** os testes de integração previstos na Entrega 1 (PostgreSQL/Testcontainers) não são executados automaticamente porque o repositório não contém configuração Maven/Gradle ou dependências de teste. A criação do esquema e rollback devem ser confirmados em PostgreSQL antes da entrega final.
+- **Banco:** inicialmente, o projeto não possuía configuração Maven ou dependências para testes de integração. Durante a implementação dos testes automatizados, foram adicionados o Maven e o Testcontainers, permitindo validar a criação do esquema, a persistência dos registros padrão e o rollback de transações em instâncias descartáveis do PostgreSQL.
 
 ## Próximos testes recomendados
 
@@ -61,3 +61,5 @@ As regras RN-01–RN-08 continuam nos cadastros e consumos; RN-09–RN-10 no fec
 4. CT-06: isolamento arquitetural entre BO, Swing e JDBC.
 5. CT-07/CT-08: restrição de data da sauna e aula com um único cliente.
 6. Testes de integração dos RF-13 a RF-23 e dos fluxos de backup/restauração.
+
+**Atualização — 25/11/2026:** Os casos CT-01 a CT-08 foram implementados e validados durante a etapa de testes automatizados. A execução integral resultou em 26 testes aprovados, sem falhas, erros ou testes ignorados. Os resultados detalhados estão disponíveis em `PLANO-E-RESULTADOS-TESTES.md`. A ampliação da cobertura para os demais requisitos funcionais permanece como possibilidade de melhoria futura.

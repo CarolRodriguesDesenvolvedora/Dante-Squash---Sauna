@@ -7,7 +7,7 @@ package gui.controller.servicos;
 import dao.bd.DaoTabelas;
 import gui.controller.principal.CoConsulta;
 import gui.view.servicos.GuiHorariosSquash;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -29,15 +29,22 @@ public class CoHorarioSquash implements gui.controller.I_Controller {
     private boolean carregarClientes;
     // valores do squash
     private double valorAula;
+    private final java.util.function.Supplier<model.vo.cadastros.VoValores> valores;
     private double valorQuadra;
     private ArrayList<VoCliente> clientes;
     private ArrayList<VoCliente> clientesCadastrados;
     
     // construtor
     public CoHorarioSquash(GuiHorariosSquash gui, BoConexao conexao) {
+        this(gui, conexao, () -> gui.getGui().getController().getGuiValores().getCo().getVo());
+    }
+
+    public CoHorarioSquash(GuiHorariosSquash gui, BoConexao conexao,
+            java.util.function.Supplier<model.vo.cadastros.VoValores> valores) {
+        this.valores = valores;
         this.gui = gui;
         this.vo = new VoHorarioSquash();
-        this.bo = new BoHorarioSquash(vo, conexao, this);
+        this.bo = new BoHorarioSquash(vo, conexao);
         this.carregarClientes = true;
         this.clientes = new ArrayList<>();
     }
@@ -177,8 +184,30 @@ public class CoHorarioSquash implements gui.controller.I_Controller {
         this.getVo().setJogo(this.getGui().getjRadioButtonJogo().isSelected());
         this.getVo().setClientes(this.getClientes());
 
-        // salvar
+        // A confirmacao visual pertence ao Controller (camada de apresentacao).
         this.getBo().setVo(this.getVo());
+        this.getBo().setErro("");
+        this.getBo().setSubstituirReserva(false);
+        if (!this.getBo().validar()) {
+            JOptionPane.showMessageDialog(this.getGui(), this.getBo().getErro(),
+                    "Cadastrar Horarios Quadra de Squash", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        boolean existe = this.getBo().existeReserva();
+        if (!this.getBo().getErro().isEmpty()) {
+            JOptionPane.showMessageDialog(this.getGui(), this.getBo().getErro(),
+                    "Cadastrar Horarios Quadra de Squash", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (existe) {
+            int confirmar = JOptionPane.showConfirmDialog(this.getGui(),
+                    "Ja existe uma reserva para este horario! Deseja substituir a reserva existente?",
+                    "Cadastrar Horarios Quadra de Squash", JOptionPane.YES_NO_OPTION);
+            if (confirmar != JOptionPane.YES_OPTION) {
+                return;
+            }
+            this.getBo().setSubstituirReserva(true);
+        }
         if (!this.getBo().salvar()) {
             // houve erro
             JOptionPane.showMessageDialog(this.getGui(), this.getBo().getErro(),
@@ -266,7 +295,7 @@ public class CoHorarioSquash implements gui.controller.I_Controller {
         // obter lista de clientes
         this.getBo().setVo(this.getVo());
         this.getBo().setErro("");
-        ResultSet rs = this.getBo().obterLista();
+        Consulta rs = this.getBo().obterLista();
         if (!this.getBo().getErro().isEmpty()) {
             JOptionPane.showMessageDialog(this.getGui(), this.getBo().getErro(),
                     "Cadastrar Horários Quadra de Squash", JOptionPane.ERROR_MESSAGE);
@@ -412,12 +441,12 @@ public class CoHorarioSquash implements gui.controller.I_Controller {
     }
 
     public double getValorAula() {
-        this.valorAula = gui.getGui().getController().getGuiValores().getCo().getVo().getValorAulaSquash();
+        this.valorAula = valores.get().getValorAulaSquash();
         return valorAula;
     }
 
     public double getValorQuadra() {
-        this.valorQuadra = gui.getGui().getController().getGuiValores().getCo().getVo().getValorSquashMensal1();
+        this.valorQuadra = valores.get().getValorSquashMensal1();
         return valorQuadra;
     }
 

@@ -27,6 +27,12 @@ public class DaoConectarBD implements I_Transacao {
        this(null, null);
     }
 
+    /** Construtor para testes de integração e conexões gerenciadas externamente. */
+    public DaoConectarBD(Connection conexao) {
+        this(null, conexao);
+        this.conexao = conexao;
+    }
+
     public Connection conectar() throws E_BD, java.lang.ClassNotFoundException, SQLException {
         // pegar configuração padrão
         this.voConexao = new DaoStringConexaoPostgreSQL().getConfiguracaoAlternativa();
@@ -103,4 +109,9 @@ public class DaoConectarBD implements I_Transacao {
     public Connection getConexao() {
         return conexao;
     }
+    /** Adaptador para a camada de negocio: nao expor retorno java.sql.Connection. */
+    public void conectarParaNegocio() {
+        ExecucaoBD.executar(() -> { conectar(); return null; });
+    }
+
 }

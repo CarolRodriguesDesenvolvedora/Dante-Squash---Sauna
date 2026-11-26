@@ -27,9 +27,19 @@ public class GuiHorariosSquash extends javax.swing.JDialog {
      * Creates new form GuiHorariosSquash
      */
     public GuiHorariosSquash(GuiPrincipal gui, boolean modal, BoConexao conexao) {
+        this(gui, modal, conexao, () -> gui.getController().getGuiValores().getCo().getVo());
+    }
+
+    public GuiHorariosSquash(GuiPrincipal gui, boolean modal, BoConexao conexao,
+            java.util.function.Supplier<model.vo.cadastros.VoValores> valores) {
         super(gui, modal);
         initComponents();
-        this.co = new CoHorarioSquash(this, conexao);
+        jComboBoxCliente.setName("clienteSquash");
+        jRadioButtonAula.setName("aulaSquash");
+        jButtonInserirCliente.setName("inserirClienteSquash");
+        jButtonSalvar.setName("salvarReservaSquash");
+        jTextAreaClientes.setName("clientesReservaSquash");
+        this.co = new CoHorarioSquash(this, conexao, valores);
         this.gui = gui;
         this.setLocationRelativeTo(null);
 

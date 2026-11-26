@@ -28,12 +28,19 @@ public class CoSauna {
     private BoSauna bo;
     private ArrayList<String> clientes;
     private double valorSauna;
+    private final java.util.function.Supplier<model.vo.cadastros.VoValores> valores;
     private BoConexao conexao;
     private GuiConsumoSauna guiConsumo;
     private GuiPagamentoSauna guiPagamento;
 
     // construtor
     public CoSauna(GuiSauna guiSauna, BoConexao conexao) {
+        this(guiSauna, conexao, () -> guiSauna.getGui().getController().getGuiValores().getCo().getVo());
+    }
+
+    public CoSauna(GuiSauna guiSauna, BoConexao conexao,
+            java.util.function.Supplier<model.vo.cadastros.VoValores> valores) {
+        this.valores = valores;
         this.gui = guiSauna;
         this.bo = new BoSauna(conexao);
         this.clientes = new ArrayList<>(10);
@@ -59,7 +66,7 @@ public class CoSauna {
 
             // limpar área de consumo
             this.getGui().getjList1().setListData(new Object[1]);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     "Problemas em recuperar os clientes da sauna!\n"
                     + ex.toString(),
@@ -85,7 +92,7 @@ public class CoSauna {
 
             // mostra o resultado na tela
             this.getGui().getjList1().setListData(retorno.toArray());
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     this.getBo().getErro() + "\n" + ex.toString(),
                     "Gerenciamento Sauna!", JOptionPane.ERROR_MESSAGE);
@@ -118,7 +125,8 @@ public class CoSauna {
             boolean sair = true;
 
             // pede o nome do cliente
-            String nome = JOptionPane.showInputDialog("Informe o nome do cliente da sauna");
+            String nome = JOptionPane.showInputDialog(this.getGui(), "Informe o nome do cliente da sauna",
+                    "Cadastrar Cliente Sauna", JOptionPane.QUESTION_MESSAGE);
             
             // testa se o nome está em branco
             if (nome == null) {
@@ -142,7 +150,7 @@ public class CoSauna {
                 try {
                     this.getBo().adicionarCliente(nome, this.getValorSauna(), data,
                             this.getGuiConsumo().getCo().getBo());
-                } catch (SQLException | E_BD | ClassNotFoundException ex) {
+                } catch (Exception ex) {
                     JOptionPane.showMessageDialog(this.getGui(),
                             this.getBo().getErro() + "\n" + ex.toString(),
                             "Adicionar Cliente Sauna", JOptionPane.ERROR_MESSAGE);
@@ -218,7 +226,7 @@ public class CoSauna {
         try {
             // pegar consumos e adicionar no vetor de consumo
             this.getBo().excluirCliente(nome, ValidarStrings.getDataHoje(), posicao);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     this.getBo().getErro() + "\n" + ex.toString(),
                     "Excluir Cliente Sauna", JOptionPane.ERROR_MESSAGE);
@@ -283,7 +291,7 @@ public class CoSauna {
         try {
             // pegar consumos e adicionar no vetor de consumo
             this.getBo().adicionarConsumoCliente(nome, ValidarStrings.getDataHoje(), posicao);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     this.getBo().getErro() + "\n" + ex.toString(),
                     "Adicionar Consumo Cliente Sauna", JOptionPane.ERROR_MESSAGE);
@@ -381,7 +389,7 @@ public class CoSauna {
             // pegar consumos e adicionar no vetor de consumo
             this.getBo().excluirConsumoCliente(nome, ValidarStrings.getDataHoje(),
                     posicaoCliente, posicaoConsumo);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     this.getBo().getErro() + "\n" + ex.toString(),
                     "Excluir Consumo Cliente Sauna", JOptionPane.ERROR_MESSAGE);
@@ -425,7 +433,7 @@ public class CoSauna {
         double valor;
         try {
             valor = this.getBo().getValorASerPago(nome, ValidarStrings.getDataHoje(), posicao);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this.getGui(),
                     this.getBo().getErro() + "\n" + ex.toString(),
                     "Gerar Pagamento Cliente Sauna", JOptionPane.ERROR_MESSAGE);
@@ -486,7 +494,7 @@ public class CoSauna {
      */
     public double getValorSauna() {
         // pega o valor da sauna
-        this.valorSauna = this.getGui().getGui().getController().getGuiValores().getCo().getVo().getValorSauna();
+        this.valorSauna = valores.get().getValorSauna();
         return valorSauna;
     }
 

@@ -6,7 +6,7 @@ package model.bo.bd;
 
 import dao.bd.DaoRestaurarTabelas;
 import java.io.File;
-import javax.swing.JOptionPane;
+
 
 /**
  *
@@ -17,6 +17,8 @@ public class BoRestaurarTabelas {
     private BoConexao conexao;
     private DaoRestaurarTabelas dao;
     private BoEsquemaBD bo;
+    private String resultado = "";
+    public String getResultado() { return resultado; }
 
     // construtor
     public BoRestaurarTabelas() {
@@ -87,16 +89,13 @@ public class BoRestaurarTabelas {
             msg += "Tabela mensalidade recuperada com sucesso!\n";            
             
             // mensagem
-            JOptionPane.showMessageDialog(null, msg,
-                    "Restaurar backup do Banco de dados!", JOptionPane.ERROR_MESSAGE);
+            this.resultado = msg;
             
             // desconectar
             this.getConexao().desconectar();
             System.out.println("desconectou");            
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null,
-                    "Erro ao restaurar o banco de dados!\n" + ex.toString(),
-                    "Restaurar backup do Banco de dados!", JOptionPane.ERROR_MESSAGE);
+            this.resultado = "Erro ao restaurar o banco de dados!\n" + ex.toString();
         }
     }
 
@@ -114,6 +113,8 @@ public class BoRestaurarTabelas {
     }
     
     public static void main(String args[]){
-        new BoRestaurarTabelas().controle();
+        BoRestaurarTabelas restauracao = new BoRestaurarTabelas();
+        restauracao.controle();
+        System.out.println(restauracao.getResultado());
     }
 }

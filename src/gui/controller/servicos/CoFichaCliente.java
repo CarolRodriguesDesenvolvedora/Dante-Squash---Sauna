@@ -9,7 +9,7 @@ import gui.controller.principal.CoConsulta;
 import gui.view.servicos.GuiFichaCliente;
 import java.awt.Color;
 import java.awt.Rectangle;
-import java.sql.ResultSet;
+import model.vo.bd.Consulta;
 import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -49,7 +49,7 @@ public class CoFichaCliente {
         this.boCliente = new BoCliente(this.vo, conexao);
         this.boConsumo = new BoConsumo(new VoConsumo(), conexao);
         this.boPagamento = new BoPagamento(new VoPagamento(), conexao);
-        this.boHorarioSquash = new BoHorarioSquash(new VoHorarioSquash(), conexao, null);
+        this.boHorarioSquash = new BoHorarioSquash(new VoHorarioSquash(), conexao);
     }
 
     /**
@@ -103,7 +103,7 @@ public class CoFichaCliente {
      */
     public void pesquisarCliente() {
         // obter lista de clientes
-        ResultSet rs = this.getBoCliente().obterLista();
+        Consulta rs = this.getBoCliente().obterLista();
 
         // cria objeto controlador da tela de consulta
         String title = "Consulta lista de clientes para consumo de produtos";
@@ -174,7 +174,7 @@ public class CoFichaCliente {
         this.getBoConsumo().setErro("");
 
         // obter lista de consumo do cliente        
-        ResultSet rs = this.getBoConsumo().obterLista(false, true);
+        Consulta rs = this.getBoConsumo().obterLista(false, true);
 
         // testa se houve erro
         if (!this.getBoConsumo().getErro().isEmpty()) {

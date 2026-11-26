@@ -6,8 +6,8 @@ package model.bo.cadastros;
 
 import dao.cadastros.DaoCliente;
 import dao.bd.E_BD;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import model.vo.bd.Consulta;
+
 import model.bo.bd.BoConexao;
 import model.bo.I_BO;
 import model.vo.cadastros.VoCliente;
@@ -31,6 +31,14 @@ public class BoCliente implements I_BO {
         this.erro = "";
     }
 
+    /** Construtor com DAO injetável para testes unitários e substituição de persistência. */
+    public BoCliente(VoCliente vo, BoConexao conexao, DaoCliente dao) {
+        this.vo = vo;
+        this.conexao = conexao;
+        this.dao = dao;
+        this.erro = "";
+    }
+
     /**
      * 
      */       
@@ -47,7 +55,7 @@ public class BoCliente implements I_BO {
                 this.setErro("Houve um erro ao salvar as informações de cliente no banco de dados");
                 return false;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao salvar as informações de cliente "
                     + "no banco de dados\n" + ex.toString());
             return false;
@@ -82,7 +90,7 @@ public class BoCliente implements I_BO {
                 this.setErro("Houve um erro ao excluir um cliente do banco de dados");
                 return false;
             }
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao excluir um cliente do banco de dados\n" + ex.getMessage());
             return false;
         }
@@ -108,7 +116,7 @@ public class BoCliente implements I_BO {
                 this.setVo(this.getDao().getVo());
                 return true;
             } 
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar um cliente do banco de dados\n" + ex.getMessage());
             return false;
         }
@@ -124,12 +132,12 @@ public class BoCliente implements I_BO {
      * 
      */       
     @Override
-    public ResultSet obterLista() {
+    public Consulta obterLista() {
         // consultar
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista();
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar um cliente do banco de dados\n" + ex.getMessage());
             return null;
         }
@@ -141,12 +149,12 @@ public class BoCliente implements I_BO {
     /**
      * usado para backup
      */       
-    public ResultSet obterLista(boolean tudo) {
+    public Consulta obterLista(boolean tudo) {
         // consultar
-        ResultSet resultado;
+        Consulta resultado;
         try {
-            resultado = this.getDao().obterLista(tudo);
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+            resultado = this.getDao().consultaObterLista(tudo);
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar um cliente do banco de dados\n" + ex.getMessage());
             return null;
         }
@@ -162,7 +170,7 @@ public class BoCliente implements I_BO {
     public int proximoCodigoLivre() {
         try {
             return this.getDao().proximoCodigoLivre();
-        } catch (SQLException | E_BD | ClassNotFoundException ex) {
+        } catch (Exception ex) {
             this.setErro("Houve um erro ao consultar o próximo código de cliente do banco de dados\n" + ex.getMessage());
         }
         return 1;

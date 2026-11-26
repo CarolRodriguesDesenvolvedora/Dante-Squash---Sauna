@@ -9,7 +9,8 @@ import dao.bd.DaoConectarBD;
 import dao.bd.DaoConsultarBD;
 import dao.bd.E_BD;
 import dao.bd.I_Transacao;
-import java.sql.SQLException;
+import dao.bd.ExecucaoBD;
+
 
 /**
  *
@@ -22,22 +23,28 @@ public class BoConexao {
     public BoConexao() {
     }
 
-    public void conectar() throws E_BD, ClassNotFoundException, SQLException{
+    /** Permite usar uma conexão gerenciada externamente, sem abrir outra sessão. */
+    public BoConexao(DaoConectarBD conexao) {
+        this.conexao = java.util.Objects.requireNonNull(conexao);
+        this.bd = new DaoConsultarBD(conexao);
+    }
+
+    public void conectar() throws E_BD, ClassNotFoundException{
         // testa se existe conexao
         if (this.getConexao() == null) {
             // cria conexao
-            this.setConexao(new DaoConectarBD());
+            this.setConexao(ExecucaoBD.executar(() -> new DaoConectarBD()));
             
             // cria objeto de consulta
             this.setBd(new DaoConsultarBD(this.getConexao()));
 
             // conectar
-            this.getConexao().conectar();
+            this.getConexao().conectarParaNegocio();
         }
     }
 
-    public void desconectar() throws SQLException{
-        this.getConexao().desConectar();
+    public void desconectar() {
+        ExecucaoBD.executar(() -> { this.getConexao().desConectar(); return null; });
     }
 
     public I_Transacao getTransacao() {

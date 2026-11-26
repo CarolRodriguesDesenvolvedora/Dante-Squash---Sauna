@@ -22,9 +22,17 @@ public class GuiSauna extends javax.swing.JPanel {
      * Creates new form GuiSauna
      */
     public GuiSauna(GuiPrincipal gui, BoConexao conexao) {        
+        this(gui, conexao, () -> gui.getController().getGuiValores().getCo().getVo());
+    }
+
+    public GuiSauna(GuiPrincipal gui, BoConexao conexao,
+            java.util.function.Supplier<model.vo.cadastros.VoValores> valores) {
         initComponents();
+        jComboBoxData.setName("dataSauna");
+        jButton3.setName("adicionarClienteSauna");
+        jList2.setName("clientesSauna");
         this.gui = gui;
-        this.co = new CoSauna(this, conexao);
+        this.co = new CoSauna(this, conexao, valores);
         this.co.limpar();
     }
 
