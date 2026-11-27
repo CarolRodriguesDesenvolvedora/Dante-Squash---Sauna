@@ -1,7 +1,7 @@
 package dante;
 
-import dao.bd.I_Transacao;
-import model.bo.bd.UnidadeDeTrabalho;
+import database.I_Transacao;
+import database.UnidadeDeTrabalho;
 import org.junit.jupiter.api.Test;
 import java.sql.SQLException;
 import static org.junit.jupiter.api.Assertions.*;

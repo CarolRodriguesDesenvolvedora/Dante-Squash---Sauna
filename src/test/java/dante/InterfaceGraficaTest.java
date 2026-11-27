@@ -1,8 +1,8 @@
 package dante;
 
-import gui.view.servicos.GuiHorariosSquash;
-import gui.view.servicos.GuiSauna;
-import model.vo.cadastros.VoValores;
+import view.telas.GuiHorariosSquash;
+import view.telas.GuiSauna;
+import model.entidades.VoValores;
 import org.assertj.swing.core.BasicRobot;
 import org.assertj.swing.core.Robot;
 import org.assertj.swing.edt.GuiActionRunner;
@@ -73,7 +73,7 @@ class InterfaceGraficaTest extends PostgresFixture {
         robot.waitForIdle();
         tela.list("clientesSauna").requireItemCount(1);
         assertEquals("Cliente de teste", tela.list("clientesSauna").contents()[0]);
-        int data = Integer.parseInt(utils.ValidarStrings.getDataHoje());
+        int data = Integer.parseInt(util.ValidarStrings.getDataHoje());
         assertEquals(1, consultar("select count(*) from consumos c join consumossauna s using(codigo_cliente,data,sequencia) "
                 + "where c.codigo_cliente=0 and c.codigo_produto=1 and c.quantidade=1 and c.valor=25 and not c.pago "
                 + "and c.data=" + data + " and s.nome='Cliente de teste'"));

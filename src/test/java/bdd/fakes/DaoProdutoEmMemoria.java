@@ -1,8 +1,8 @@
 package bdd.fakes;
 
-import dao.bd.E_BD;
-import dao.cadastros.I_DaoProduto;
-import model.vo.cadastros.VoProduto;
+import database.E_BD;
+import model.dao.I_DaoProduto;
+import model.entidades.VoProduto;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;

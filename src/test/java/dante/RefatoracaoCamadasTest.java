@@ -1,15 +1,15 @@
 package dante;
 
-import dao.bd.ConsultaJdbc;
-import dao.servicos.DaoHorariosSquash;
+import database.ConsultaJdbc;
+import model.dao.DaoHorariosSquash;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.util.ArrayList;
-import model.bo.bd.BoConexao;
-import model.bo.servicos.BoHorarioSquash;
-import model.vo.bd.Consulta;
-import model.vo.cadastros.VoCliente;
-import model.vo.servicos.VoHorarioSquash;
+import database.BoConexao;
+import model.entidades.BoHorarioSquash;
+import model.entidades.Consulta;
+import model.entidades.VoCliente;
+import model.entidades.VoHorarioSquash;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

@@ -1,10 +1,10 @@
 package dante;
 
-import model.bo.cadastros.BoPagamento;
-import model.bo.servicos.BoMensalidade;
-import model.vo.cadastros.VoPagamento;
-import model.vo.cadastros.VoValores;
-import model.vo.servicos.VoHorarioSquash;
+import model.entidades.BoPagamento;
+import model.entidades.BoMensalidade;
+import model.entidades.VoPagamento;
+import model.entidades.VoValores;
+import model.entidades.VoHorarioSquash;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;

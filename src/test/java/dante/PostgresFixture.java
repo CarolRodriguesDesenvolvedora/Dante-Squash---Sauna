@@ -1,8 +1,8 @@
 package dante;
 
-import dao.bd.DaoConectarBD;
-import dao.bd.DaoEsquema;
-import model.bo.bd.BoConexao;
+import database.DaoConectarBD;
+import database.DaoEsquema;
+import database.BoConexao;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.testcontainers.containers.PostgreSQLContainer;

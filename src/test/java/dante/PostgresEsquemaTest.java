@@ -1,7 +1,7 @@
 package dante;
 
-import model.bo.bd.UnidadeDeTrabalho;
-import dao.bd.DaoEsquema;
+import database.UnidadeDeTrabalho;
+import database.DaoEsquema;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;

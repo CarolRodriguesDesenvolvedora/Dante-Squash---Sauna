@@ -4,11 +4,11 @@ import bdd.fakes.DaoProdutoEmMemoria;
 import io.cucumber.java.pt.Dado;
 import io.cucumber.java.pt.Entao;
 import io.cucumber.java.pt.Quando;
-import model.bo.cadastros.RegraPagamento;
-import model.bo.servicos.BoSauna;
-import model.bo.servicos.CalculoMensalidade;
-import model.vo.cadastros.VoCliente;
-import model.vo.cadastros.VoProduto;
+import model.entidades.RegraPagamento;
+import model.entidades.BoSauna;
+import model.entidades.CalculoMensalidade;
+import model.entidades.VoCliente;
+import model.entidades.VoProduto;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

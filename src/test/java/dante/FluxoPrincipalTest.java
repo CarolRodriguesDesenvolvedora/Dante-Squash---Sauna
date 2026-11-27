@@ -1,19 +1,19 @@
 package dante;
 
-import model.bo.cadastros.BoCliente;
-import dao.cadastros.DaoCliente;
-import dao.cadastros.DaoPagamento;
-import model.bo.cadastros.BoPagamento;
-import model.vo.cadastros.VoConsumo;
-import model.vo.cadastros.VoPagamento;
+import model.entidades.BoCliente;
+import model.dao.DaoCliente;
+import model.dao.DaoPagamento;
+import model.entidades.BoPagamento;
+import model.entidades.VoConsumo;
+import model.entidades.VoPagamento;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import static org.mockito.Mockito.*;
 import org.mockito.Mockito;
-import model.bo.cadastros.RegraPagamento;
-import model.bo.servicos.CalculoMensalidade;
-import model.bo.bd.BoConexao;
-import model.vo.cadastros.VoCliente;
+import model.entidades.RegraPagamento;
+import model.entidades.CalculoMensalidade;
+import database.BoConexao;
+import model.entidades.VoCliente;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -104,7 +104,7 @@ class FluxoPrincipalTest {
     }
 
     @Test void ct03_calendarioDistingueQuatroECincoAulas() {
-        assertEquals(4, utils.Data.numeroDiasMes("10022026", 1));
-        assertEquals(5, utils.Data.numeroDiasMes("10032026", 1));
+        assertEquals(4, util.Data.numeroDiasMes("10022026", 1));
+        assertEquals(5, util.Data.numeroDiasMes("10032026", 1));
     }
 }
