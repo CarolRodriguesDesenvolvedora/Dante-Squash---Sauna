@@ -126,5 +126,4 @@ Materiais técnicos complementares estão disponíveis na pasta `docs/`, incluin
 ## Observações
 
 - O projeto está configurado no Maven com `src` como diretório de código-fonte e `test/java` como diretório de testes.
-- A execução completa dos testes de interface gráfica requer uma sessão com ambiente gráfico.
 - A execução dos testes de integração requer Docker disponível.
