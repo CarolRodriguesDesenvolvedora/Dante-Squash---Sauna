@@ -1,41 +1,43 @@
-﻿/*
+/*
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
 package controller;
 
-import controller.CoProduto;
+import database.BoConexao;
+import database.BoEsquemaBD;
 import database.E_BD;
-import view.telas.GuiCliente;
-import view.telas.GuiConsumo;
-import view.telas.GuiPrincipal;
-import view.telas.GuiPagamento;
-import view.telas.GuiProduto;
-import view.telas.GuiValores;
-import view.telas.GuiSauna;
-import view.telas.GuiHorariosSquash;
-import view.telas.GuiAbertura;
-import view.telas.GuiFichaCliente;
-import view.telas.GuiFluxoCaixa;
-import view.telas.GuiGerarMensalidades;
-import view.telas.GuiResumoMensal;
-import view.telas.GuiSquash;
 import java.awt.event.KeyEvent;
+import java.net.URL;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.JTabbedPane;
-import database.BoConexao;
-import database.BoEsquemaBD;
+import view.telas.GuiAbertura;
+import view.telas.GuiCliente;
+import view.telas.GuiConsumo;
+import view.telas.GuiFichaCliente;
+import view.telas.GuiFluxoCaixa;
+import view.telas.GuiGerarMensalidades;
+import view.telas.GuiHorariosSquash;
+import view.telas.GuiPagamento;
+import view.telas.GuiPrincipal;
+import view.telas.GuiProduto;
+import view.telas.GuiResumoMensal;
+import view.telas.GuiSauna;
+import view.telas.GuiSquash;
+import view.telas.GuiValores;
 
 /**
+ * Controlador principal da aplicação Dante Squash & Sauna.
  *
  * @author dlnotari
  */
 public class CoPrincipal {
-    // atributos interfaces
+
+    // Interfaces
     private GuiResumoMensal guiResumoMensal;
     private GuiProduto guiProduto;
     private GuiCliente guiCliente;
@@ -50,20 +52,22 @@ public class CoPrincipal {
     private GuiFichaCliente guiFichaCliente;
     private GuiFluxoCaixa guiFluxoCaixa;
     private GuiGerarMensalidades guiGerarMensalidades;
-    // conexÃ£o com o Banco de Dados
+
+    // Conexão com o banco de dados
     private BoConexao conexao;
 
-    // construtor
-    public CoPrincipal(GuiPrincipal guiPrincipal) throws E_BD, ClassNotFoundException, SQLException {
+    public CoPrincipal(GuiPrincipal guiPrincipal)
+            throws E_BD, ClassNotFoundException, SQLException {
         this.guiPrincipal = guiPrincipal;
         this.conexao = new BoConexao();
     }
 
-    /***
-     * configuraÃ§Ãµes iniciais da aplicaÃ§Ã£o
+    /**
+     * Configura os componentes iniciais da aplicação.
      */
     public void configuracaoInicial() {
         this.conectar();
+
         this.guiProduto = new GuiProduto(guiPrincipal, true, conexao);
         this.guiCliente = new GuiCliente(guiPrincipal, true, conexao);
         this.guiValores = new GuiValores(guiPrincipal, true, conexao);
@@ -77,224 +81,224 @@ public class CoPrincipal {
         this.guiFluxoCaixa = new GuiFluxoCaixa(guiPrincipal, true, conexao);
         this.guiGerarMensalidades = new GuiGerarMensalidades(guiPrincipal, true, conexao);
         this.guiResumoMensal = new GuiResumoMensal(guiPrincipal, true, conexao);
+
         this.montarTabs();
     }
 
-    /***
-     * montar tabs da tela principal
+    /**
+     * Monta as abas da tela principal.
      */
     private void montarTabs() {
-        // create tab step 0
         this.showImage();
-        this.getGuiPrincipal().getjTabbedPane1().addTab("Dante Squash & Sauna", null, this.getGuiAbertura(),
+
+        this.getGuiPrincipal().getjTabbedPane1().addTab(
+                "Dante Squash & Sauna", null, this.getGuiAbertura(),
                 "Tela de Abertura!");
         this.getGuiPrincipal().getjTabbedPane1().setMnemonicAt(0, KeyEvent.VK_0);
-        this.getGuiPrincipal().getjTabbedPane1().setFont(new java.awt.Font("Arial", 1, 18));
+        this.getGuiPrincipal().getjTabbedPane1()
+                .setFont(new java.awt.Font("Arial", 1, 18));
 
-        // create tab step 1
-        this.getGuiPrincipal().getjTabbedPane1().addTab("1. Sauna", null, this.getGuiSauna(),
+        this.getGuiPrincipal().getjTabbedPane1().addTab(
+                "1. Sauna", null, this.getGuiSauna(),
                 "Controle de uso e consumo da Sauna!");
         this.getGuiPrincipal().getjTabbedPane1().setMnemonicAt(1, KeyEvent.VK_1);
 
-        // create tab step 1
-        this.getGuiPrincipal().getjTabbedPane1().addTab("2. Squash", null, this.getGuiSquash(),
+        this.getGuiPrincipal().getjTabbedPane1().addTab(
+                "2. Squash", null, this.getGuiSquash(),
                 "Controle de uso e consumo do Squash!");
         this.getGuiPrincipal().getjTabbedPane1().setMnemonicAt(2, KeyEvent.VK_2);
 
-        //The following line enables to use scrolling tabs.
-        this.getGuiPrincipal().getjTabbedPane1().setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
-        
-        // carrega os clientes de hoje da sauna
+        this.getGuiPrincipal().getjTabbedPane1()
+                .setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+
+        // Carrega os clientes de hoje da sauna
         this.getGuiSauna().getCo().carregarClientesSauna();
-        
-        // esconder menu banco de dados
+
+        // Esconde o menu de banco de dados
         this.getGuiPrincipal().getjMenu5().setVisible(false);
-        
-        // carregar grade do squash
+
+        // Carrega a grade do squash
         this.getGuiSquash().getCo().configuracaoInicial();
     }
 
-    /**
-     * chama tela de produto
-     */
     public void mostrarTelaProduto() {
         this.getGuiProduto().getCo().limpar();
         this.getGuiProduto().setVisible(true);
     }
 
-    /**
-     * chama tela de cliente
-     */
     public void mostrarTelaCliente() {
         this.getGuiCliente().getCo().limpar();
         this.getGuiCliente().setVisible(true);
     }
 
-    /**
-     * chama tela de valores
-     */
     public void mostrarTelaValores() {
         this.getGuiValores().getCo().limpar();
         this.getGuiValores().setVisible(true);
     }
 
-    /**
-     * chama tela de consumo
-     */
     public void mostrarTelaConsumo() {
         this.getGuiConsumo().getCo().limpar();
         this.getGuiConsumo().setVisible(true);
     }
 
-    /**
-     * chama tela de pagamento
-     */
     public void mostrarTelaPagamento() {
         this.getGuiPagamento().getCo().limpar();
         this.getGuiPagamento().setVisible(true);
     }
 
-    /**
-     * chama tela de horarios do squash
-     */
     public void mostrarTelaHorariosSquash() {
         this.getGuiHorariosSquash().getCo().limpar();
         this.getGuiHorariosSquash().setVisible(true);
     }
 
-    /**
-     * chama tela de ficha do cliente
-     */
     public void mostrarTelaFichaCliente() {
         this.getGuiFichaCliente().getCo().limpar();
         this.getGuiFichaCliente().setVisible(true);
     }
 
-    /**
-     * chama tela de horarios do squash
-     */
     public void mostrarTelaFluxoCaixa() {
         this.getGuiFluxoCaixa().getCo().limpar();
         this.getGuiFluxoCaixa().setVisible(true);
     }
 
-    /**
-     * chama tela de horarios do squash
-     */
     public void mostrarTelaGerarMensalidades() {
         this.getGuiGerarMensalidades().getCo().limpar();
         this.getGuiGerarMensalidades().setVisible(true);
     }
-    
+
     /**
-     * faz backup das tabelas
+     * Faz backup das tabelas.
      */
-    public void backupTabelas(){
-        // cria objeto
-        CoBackupTabelas backup = new CoBackupTabelas(this.getGuiPrincipal(), this.getConexao());
-        
-        // gerar backup
+    public void backupTabelas() {
+        CoBackupTabelas backup =
+                new CoBackupTabelas(this.getGuiPrincipal(), this.getConexao());
         backup.salvarTabelas();
     }
-    
+
     /**
-     * mostra o resumo mensal
+     * Mostra o resumo mensal.
      */
-    public void mostrarResumoMensal(){
+    public void mostrarResumoMensal() {
         this.getGuiResumoMensal().getCo().limpar();
-        this.getGuiResumoMensal().setVisible(true);        
+        this.getGuiResumoMensal().setVisible(true);
     }
 
-    public GuiResumoMensal getGuiResumoMensal() {
-        return guiResumoMensal;
-    }
-    
-
-    /***
-     * show workflow image
-     * @return
+    /**
+     * Carrega a imagem da tela de abertura.
+     *
+     * O arquivo logo.JPG deve estar na raiz dos recursos do projeto,
+     * de acordo com a configuração de resources do pom.xml.
      */
     private void showImage() {
-        // define image path
         String path = "/logo.JPG";
+        URL imagem = getClass().getResource(path);
 
-        // create icon object
-        ImageIcon icon = new ImageIcon(getClass().getResource(path));
-
-        // set image to label
-        this.getGuiAbertura().getjButton1().setIcon(icon);
+        if (imagem != null) {
+            ImageIcon icon = new ImageIcon(imagem);
+            this.getGuiAbertura().getjButton1().setIcon(icon);
+            this.getGuiAbertura().getjButton1().setText("");
+            this.getGuiAbertura().getjButton1().setHorizontalAlignment(
+                    javax.swing.SwingConstants.CENTER);
+        } else {
+            System.err.println("ERRO: Imagem não encontrada no classpath: " + path);
+        }
     }
 
     /**
-     * *
-     * conectar
+     * Estabelece a conexão com o banco de dados.
      */
     private void conectar() {
         this.conexao = new BoConexao();
+
         try {
             this.conexao.conectar();
         } catch (Exception ex) {
-            Logger.getLogger(CoProduto.class.getName()).log(Level.SEVERE, null, ex);
-            // houve erro
-            JOptionPane.showMessageDialog(this.getGuiPrincipal(),
-                    "NÃ£o foi possÃ­vel estabelecer uma conexÃ£o com o banco de dados!"
-                    + "\nO sistema serÃ¡ encerrado",
-                    "ConexÃ£o com o Banco de Dados", JOptionPane.ERROR_MESSAGE);
+            Logger.getLogger(CoPrincipal.class.getName())
+                    .log(Level.SEVERE, "Erro ao conectar ao banco de dados.", ex);
+
+            JOptionPane.showMessageDialog(
+                    this.getGuiPrincipal(),
+                    "Não foi possível estabelecer uma conexão com o banco de dados!"
+                    + "\nO sistema será encerrado.",
+                    "Conexão com o Banco de Dados",
+                    JOptionPane.ERROR_MESSAGE);
+
             System.exit(-1);
         }
     }
 
     /**
-     * desconectar
+     * Encerra a conexão com o banco de dados.
      */
     public void desconectar() {
         try {
-            // encerrar conexÃ£o
             this.conexao.desconectar();
-            JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "ConexÃ£o com o banco de dados foi encerrada com sucesso",
-                    "ConexÃ£o com o SGBD", JOptionPane.DEFAULT_OPTION);
+            JOptionPane.showMessageDialog(
+                    this.getGuiPrincipal(),
+                    "Conexão com o banco de dados foi encerrada com sucesso.",
+                    "Conexão com o SGBD",
+                    JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "ConexÃ£o com o banco de dados nÃ£o foi encerrada com sucesso",
-                    "ConexÃ£o com o SGBD", JOptionPane.ERROR_MESSAGE);
+            Logger.getLogger(CoPrincipal.class.getName())
+                    .log(Level.SEVERE, "Erro ao encerrar a conexão.", ex);
+
+            JOptionPane.showMessageDialog(
+                    this.getGuiPrincipal(),
+                    "A conexão com o banco de dados não foi encerrada com sucesso.",
+                    "Conexão com o SGBD",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
     /**
-     * *
-     * criar banco de dados
-     *
-     * @return
+     * Cria as tabelas e os dados padrão do banco.
      */
     public void criarBancoDados() {
         BoEsquemaBD esquema = new BoEsquemaBD(this.getConexao());
+
         if (!esquema.criarTabelas()) {
-            JOptionPane.showMessageDialog(this.getGuiPrincipal(), esquema.getErro(),
-                    "Criacao do banco de dados", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this.getGuiPrincipal(), esquema.getErro(),
+                    "Criação do banco de dados", JOptionPane.ERROR_MESSAGE);
             return;
         }
+
         if (!esquema.criarValoresDefault()) {
-            JOptionPane.showMessageDialog(this.getGuiPrincipal(), esquema.getErro(),
+            JOptionPane.showMessageDialog(
+                    this.getGuiPrincipal(), esquema.getErro(),
                     "Dados iniciais do banco", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        JOptionPane.showMessageDialog(this.getGuiPrincipal(),
+
+        JOptionPane.showMessageDialog(
+                this.getGuiPrincipal(),
                 "Banco de dados e valores iniciais criados com sucesso.",
-                "Conexao com o SGBD", JOptionPane.INFORMATION_MESSAGE);
+                "Conexão com o SGBD",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
-    /** Excluir banco de dados sem exibir mensagens na camada de negocio. */
+    /**
+     * Exclui as tabelas do banco de dados.
+     */
     public void excluirBancoDados() {
         BoEsquemaBD esquema = new BoEsquemaBD(this.getConexao());
+
         if (!esquema.excluirTabelas()) {
-            JOptionPane.showMessageDialog(this.getGuiPrincipal(), esquema.getErro(),
-                    "Exclusao do banco de dados", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this.getGuiPrincipal(), esquema.getErro(),
+                    "Exclusão do banco de dados", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        JOptionPane.showMessageDialog(this.getGuiPrincipal(),
-                "Banco de dados excluido com sucesso", "Conexao com o SGBD",
+
+        JOptionPane.showMessageDialog(
+                this.getGuiPrincipal(),
+                "Banco de dados excluído com sucesso.",
+                "Conexão com o SGBD",
                 JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    public GuiResumoMensal getGuiResumoMensal() {
+        return guiResumoMensal;
     }
 
     public GuiProduto getGuiProduto() {
@@ -352,7 +356,4 @@ public class CoPrincipal {
     private BoConexao getConexao() {
         return conexao;
     }
-    
-    
 }
-
