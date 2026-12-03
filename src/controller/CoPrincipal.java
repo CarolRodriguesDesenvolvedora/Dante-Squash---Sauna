@@ -1,4 +1,4 @@
-/*
+﻿/*
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
@@ -50,7 +50,7 @@ public class CoPrincipal {
     private GuiFichaCliente guiFichaCliente;
     private GuiFluxoCaixa guiFluxoCaixa;
     private GuiGerarMensalidades guiGerarMensalidades;
-    // conexão com o Banco de Dados
+    // conexÃ£o com o Banco de Dados
     private BoConexao conexao;
 
     // construtor
@@ -60,7 +60,7 @@ public class CoPrincipal {
     }
 
     /***
-     * configurações iniciais da aplicação
+     * configuraÃ§Ãµes iniciais da aplicaÃ§Ã£o
      */
     public void configuracaoInicial() {
         this.conectar();
@@ -216,7 +216,7 @@ public class CoPrincipal {
      */
     private void showImage() {
         // define image path
-        String path = "/gui/logo.jpg";
+        String path = "/logo.JPG";
 
         // create icon object
         ImageIcon icon = new ImageIcon(getClass().getResource(path));
@@ -237,9 +237,9 @@ public class CoPrincipal {
             Logger.getLogger(CoProduto.class.getName()).log(Level.SEVERE, null, ex);
             // houve erro
             JOptionPane.showMessageDialog(this.getGuiPrincipal(),
-                    "Não foi possível estabelecer uma conexão com o banco de dados!"
-                    + "\nO sistema será encerrado",
-                    "Conexão com o Banco de Dados", JOptionPane.ERROR_MESSAGE);
+                    "NÃ£o foi possÃ­vel estabelecer uma conexÃ£o com o banco de dados!"
+                    + "\nO sistema serÃ¡ encerrado",
+                    "ConexÃ£o com o Banco de Dados", JOptionPane.ERROR_MESSAGE);
             System.exit(-1);
         }
     }
@@ -249,15 +249,15 @@ public class CoPrincipal {
      */
     public void desconectar() {
         try {
-            // encerrar conexão
+            // encerrar conexÃ£o
             this.conexao.desconectar();
             JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "Conexão com o banco de dados foi encerrada com sucesso",
-                    "Conexão com o SGBD", JOptionPane.DEFAULT_OPTION);
+                    "ConexÃ£o com o banco de dados foi encerrada com sucesso",
+                    "ConexÃ£o com o SGBD", JOptionPane.DEFAULT_OPTION);
         } catch (Exception ex) {
             JOptionPane.showConfirmDialog(this.getGuiPrincipal(),
-                    "Conexão com o banco de dados não foi encerrada com sucesso",
-                    "Conexão com o SGBD", JOptionPane.ERROR_MESSAGE);
+                    "ConexÃ£o com o banco de dados nÃ£o foi encerrada com sucesso",
+                    "ConexÃ£o com o SGBD", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -355,3 +355,4 @@ public class CoPrincipal {
     
     
 }
+

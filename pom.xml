@@ -1,4 +1,4 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+﻿<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>br.com.dante</groupId>
   <artifactId>dante-squash-sauna</artifactId>
@@ -12,6 +12,11 @@
 
   <build>
     <sourceDirectory>src</sourceDirectory>
+    <resources>
+      <resource>
+        <directory>src/resources</directory>
+      </resource>
+    </resources>
     <testSourceDirectory>test/java</testSourceDirectory>
     <testResources>
       <testResource>
@@ -37,6 +42,7 @@
           <useModulePath>false</useModulePath>
           <systemPropertyVariables>
             <java.awt.headless>false</java.awt.headless>
+            <sun.java2d.uiScale>1</sun.java2d.uiScale>
           </systemPropertyVariables>
         </configuration>
       </plugin>
